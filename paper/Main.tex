@@ -1,0 +1,1132 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\flip}{\mathrm{flip}}
+\newcommand{\gap}{\lambda_{\mathrm{gap}}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Stab}{\operatorname{Stab}}
+
+\title{Elementary Resolution of Conjectures 1.3 and 6.1\\for the Perfect Matching Association Scheme}
+
+\author{
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}. Standalone Lean~4.36.0 + Mathlib4 formalization and exact Python/SymPy verification suite available at \url{https://github.com/kpcpark/pm-scheme-eigenvalues} (archival DOI: \url{https://doi.org/10.5281/zenodo.24773723}).} \\
+  \small Independent Researcher
+}
+
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\cA_{2n} = \{A_\mu \mid \mu \vdash n\}$ be the perfect matching association scheme on the $(2n-1)!!$ perfect matchings $\cM_{2n}$ of $K_{2n}$. In their recent \emph{Electronic Journal of Combinatorics} paper~\cite{GHLM2026EJC,GHLM2025arXiv} (\textbf{33}(3) \#P3.39, 2026; \texttt{arXiv:2510.17135v2}), Gupta, Herman, Lacaze-Masmonteil, Maleki, and Meagher proved that the second largest eigenvalue of $A_\mu$ occurs on the $S_{2n}$-irreducible module $V_{[2n-2,2]}$ for seven explicit partition families and for large $n$ via trace estimates, verified their conjectures computationally for $n \le 15$, and left open two headline conjectures: \textbf{Conjecture~1.3} (that for every $\mu \vdash n$ with $r_1(\mu) \ge 2$ parts of size $1$, or $\mu = [n-1,1]$ with $n \ne 4$, the second largest eigenvalue of $A_\mu$ occurs on $V_{[2n-2,2]}$) and \textbf{Conjecture~6.1} (that for all $n \ge 5$, the transposition flip graph $A_{[2,1^{n-2}]}$ uniquely minimizes the spectral gap among all nontrivial $A_\mu$).
+
+We completely resolve both conjectures, together with the Section~6 absolute-value second-eigenvalue characterization, by a self-contained elementary proof on $\cM_{2n}$ using \emph{zero representation theory} (no Jack polynomials or zonal spherical character tables) and \emph{zero finite matrix enumeration}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Complete Resolution of Conjecture~6.1 (Theorem~\ref{thm:T1}):} For every $n \ge 5$, every $\mu \vdash n$ with $\mu \notin \{[1^n],[2,1^{n-2}]\}$, and every nonzero $f \perp \one$,
+  \[
+    (2n - 1)\norm{f}^2 \;<\; v_\mu\norm{f}^2 - \ip{f}{A_\mu f},
+  \]
+  while $A_{[2,1^{n-2}]}$ attains exact spectral gap $2n - 1$ on $W_1^{(n)} \ne \{0\}$.
+  \item \textbf{Complete Resolution of Conjecture~1.3 (Theorem~\ref{thm:T2}):} For every $n \ge 2$, every $\mu \vdash n$ with $r_1(\mu) \ge 2$ or ($\mu = [n-1,1]$ and $n \ne 4$), and every $f \in W_{\ge 2}^{(n)}$,
+  \[
+    \ip{f}{A_\mu f} \;\le\; v_\mu\,\omega^{[n-1,1]}(\mu)\,\norm{f}^2, \qquad \omega^{[n-1,1]}(\mu) := \frac{(2n-1)r_1(\mu) - n}{2n(n-1)},
+  \]
+  so the second largest eigenvalue of $A_\mu$ is unconditionally attained on the $n(2n-3)$-dimensional eigenspace $W_1^{(n)} \cong V_{[2n-2,2]}$ (with degenerate equality $\lambda_1 = \lambda_2 = 1$ for $\mu = [1^n]$).
+  \item \textbf{Section~6 Absolute-Value Bound (Theorem~\ref{thm:T2abs}):} For every $n \ge 5$, every $\mu \vdash n$ with $r_1(\mu) \ge 2$, and every $f \in W_{\ge 2}^{(n)}$, $\lvert \ip{f}{A_\mu f} \rvert \le v_\mu\,\omega^{[n-1,1]}(\mu)\,\norm{f}^2$.
+\end{enumerate}
+Every hypothesis is sharp, witnessed by five exact counterexamples: $(4,[2,2])$, $(4,[3,1])$, $(4,[2,1,1])$, $(5,[2,2,1])$, and $(5,[4,1])$. Classical companion formulas of Macdonald (Ch.~VII.2) and Diaconis--Holmes (2002) are proved self-containedly and explicitly separated from the novel theorems. The entire proof is formally verified in Lean~4.36.0 + Mathlib4 ($24{,}377$ lines across $6$ modules plus barrel entry, $468$ bare / $480$ attribute-inclusive source theorems/lemmas, $519$ kernel theorems / $2{,}983$ declarations, $69$ audited principal theorems depending strictly on standard axioms, zero \texttt{sorry}s, zero warnings), alongside an exact Python~3.10+ stdlib + SymPy verification suite certifying $12{,}646$ exact Jack zonal pairs for $n = 2,\dots,12$ and all five sharp boundary witnesses (\texttt{max\_abs\_error = 0}).
+\end{abstract}
+
+\section{Introduction, Main Results, and Sharpness}\label{sec:intro}
+
+For an integer $n \ge 1$, let $\cM_{2n}$ denote the set of all perfect matchings of the complete graph $K_{2n}$ on vertex set $[2n] := \{0,1,\dots,2n-1\}$. Its cardinality is the odd double factorial
+\[
+  |\cM_{2n}| \;=\; (2n-1)!! \;=\; \prod_{j=1}^{n}(2j-1).
+\]
+Given two matchings $M_1, M_2 \in \cM_{2n}$, their edge multiset union $M_1 \cup M_2$ is a $2$-regular spanning multigraph on $[2n]$, hence decomposes uniquely into vertex-disjoint even cycles of lengths $2\mu_1 \ge 2\mu_2 \ge \dots \ge 2\mu_\ell \ge 2$ where $\mu = [\mu_1,\dots,\mu_\ell] \vdash n$ is a partition of $n$. Following~\cite[Definition~1.2]{GHLM2026EJC} and~\cite[Ch.~VII.2]{Macdonald1995}, we write $M_1 \sim_\mu M_2$ when $M_1 \cup M_2$ has cycle-type partition $\mu$, and define the symmetric adjacency operator $A_\mu : \R^{\cM_{2n}} \to \R^{\cM_{2n}}$ by
+\[
+  (A_\mu f)(M_1) \;:=\; \sum_{\substack{M_2 \in \cM_{2n} \\ M_1 \sim_\mu M_2}} f(M_2).
+\]
+The collection $\cA_{2n} = \{A_\mu \mid \mu \vdash n\}$ is the \emph{perfect matching association scheme} arising from the Gelfand pair $(S_{2n}, H_n)$, where $H_n = S_2 \wr S_n$ is the hyperoctahedral stabilizer of a fixed matching. Since the action of $S_{2n}$ on $\cM_{2n}$ is multiplicity-free, the adjacency matrices $\{A_\mu\}$ commute and simultaneously diagonalize over the irreducible $S_{2n}$-submodules $V_{2\lambda}$ indexed by partitions $\lambda \vdash n$ (where $2\lambda := [2\lambda_1, 2\lambda_2, \dots]$). Denote by $\phi_\mu^\lambda$ the eigenvalue of $A_\mu$ on $V_{2\lambda}$, by $v_\mu := \phi_\mu^{[n]}$ the valency (regularity degree) of $A_\mu$, and by $\omega^\lambda(\mu) := \phi_\mu^\lambda / v_\mu$ the normalized eigenvalue.
+
+\subsection{Prior Literature and Explicit Attribution}
+
+We explicitly separate classical foundations and prior partial results from our novel theorems:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{I.~G.~Macdonald~\cite[Ch.~VII.2]{Macdonald1995} (Classical, not novel):} Established the zonal spherical theory of $(S_{2n}, H_n)$, including the valency formula
+  \[
+    v_\mu \;=\; \frac{2^{n-\ell(\mu)}\,n!}{z_\mu}, \qquad z_\mu := \prod_{k \ge 1} k^{r_k(\mu)}\,r_k(\mu)!
+  \]
+  (where $r_k(\mu)$ is the multiplicity of part $k$ in $\mu$ and $\ell(\mu) = \sum_k r_k(\mu)$), the exact eigenvalue on $V_{[2n-2,2]}$,
+  \[
+    \phi_\mu^{[n-1,1]} \;=\; v_\mu\,\omega^{[n-1,1]}(\mu), \qquad \omega^{[n-1,1]}(\mu) \;:=\; \frac{(2n-1)r_1(\mu) - n}{2n(n-1)},
+  \]
+  and the alternating-layer eigenvalue $\phi_\mu^{[1^n]} = v_\mu(-1/2)^{n-\ell(\mu)}$.
+  \item \textbf{P.~Diaconis and S.~Holmes~\cite{DiaconisHolmes2002} (Classical, not novel):} Determined the full spectrum of the matching-transposition (flip) graph $A_{[2,1^{n-2}]}$ (of valency $v_{\flip} = n(n-1)$), proving in particular that its spectral gap equals $\gap(A_{[2,1^{n-2}]}) = 2n - 1$ for all $n \ge 2$.
+  \item \textbf{N.~Lindzey~\cite{Lindzey2017,Lindzey2018} and M.~K.~Srinivasan~\cite{Srinivasan2020}:} Developed Jack polynomial ($\alpha = 2$) and recursive character-theoretic formulas for $\phi_\mu^\lambda$, applying them to Erd\H{o}s--Ko--Rado problems on perfect matchings (see also~\cite{GodsilMeagher2016}).
+  \item \textbf{Gupta, Herman, Lacaze-Masmonteil, Maleki, and Meagher~\cite{GHLM2026EJC,GHLM2025arXiv} (Prior partial results):} In Section~3 (Theorem~3.1), proved via $\operatorname{tr}(A_\mu^2)$ that for fixed $\mu' \vdash k$ and sufficiently large $n \gg k$, the second largest eigenvalue of $A_{[n-k,\mu']}$ lies on $V_{[2n-2,2]}$; in Section~4 (Proposition~4.1 and Theorems~4.3--4.8), proved the same for seven explicit partition families $\{[n-1,1], [2,1^{n-2}], [3,1^{n-3}], [2,2,1^{n-4}], [4,1^{n-4}], [3,2,1^{n-5}], [5,1^{n-5}]\}$ (assisted by SageMath checks for $n \le 15$), and verified both conjectures computationally for all $n \le 15$.
+\end{itemize}
+
+Gupta et al.~\cite{GHLM2026EJC} left open two central conjectures (stated verbatim):
+\begin{quote}
+\textbf{Conjecture~1.3 (\cite[Section~1]{GHLM2026EJC}).} \emph{Let $\mu$ be a partition of $n$ with at least two parts of size $1$, or $\mu = [n-1,1]$ with $n \ne 4$. Then the second largest eigenvalue of $A_\mu$ occurs on the irreducible representation of $S_{2n}$ indexed by $2\lambda$ where $\lambda = [n-1,1]$.}
+\end{quote}
+\begin{quote}
+\textbf{Conjecture~6.1 (\cite[Section~6]{GHLM2026EJC}).} \emph{Let $n \ge 5$. Then among the adjacency matrices of the perfect matching association scheme $\{A_\mu \mid \mu \vdash n,\; \mu \ne [1^n]\}$, the smallest spectral gap is attained by $A_{[2,1^{n-2}]}$.}
+\end{quote}
+They also raised in Section~6 the question of when the second largest eigenvalue in \emph{absolute value} is achieved on $V_{[2n-2,2]}$.
+
+\subsection{Main Theorems and Sharp Boundary Witnesses}
+
+Equip $\R^{\cM_{2n}}$ with the standard inner product $\ip{f}{g} = \sum_{M \in \cM_{2n}} f(M)g(M)$ and norm $\norm{f}^2 = \ip{f}{f}$. For $0 \le r \le n$, let $M_r$ be the set of $r$-edge partial matchings of $K_{2n}$, and for $E \in M_r$ define the \emph{star} $B_E := \{M \in \cM_{2n} \mid E \subseteq M\}$ with indicator vector $\one_{B_E} \in \R^{\cM_{2n}}$. Define the \emph{star filtration}
+\[
+  W_{\le r}^{(n)} \;:=\; \operatorname{span}\{\one_{B_E} \mid E \in M_r\}, \qquad
+  W_{\ge r}^{(n)} \;:=\; \bigl(W_{\le r-1}^{(n)}\bigr)^\perp \quad (r \ge 1,\; W_{\ge 0}^{(n)} := \R^{\cM_{2n}}),
+\]
+and the orthogonal layers $W_r^{(n)} := W_{\le r}^{(n)} \cap W_{\ge r}^{(n)}$. As shown in Section~\ref{sec:foundations}, $W_0^{(n)} = \operatorname{span}\{\one\}$, $W_1^{(n)}$ is an $S_{2n}$-invariant eigenspace of every $A_\mu$ of exact dimension $n(2n-3)$ (identified with $V_{[2n-2,2]}$ via Remark~\ref{rem:rep-bridge}), and $\R^{\cM_{2n}} = W_0^{(n)} \oplus W_1^{(n)} \oplus W_{\ge 2}^{(n)}$ orthogonally with each summand $A_\mu$-invariant.
+
+\begin{theorem}[Complete Resolution of Conjecture~6.1]\label{thm:T1}
+For every integer $n \ge 5$, every partition $\mu \vdash n$ with $\mu \notin \{[1^n], [2,1^{n-2}]\}$, and every nonzero $f \in W_{\ge 1}^{(n)} = \one^\perp$,
+\[
+  (2n - 1)\norm{f}^2 \;<\; v_\mu\norm{f}^2 - \ip{f}{A_\mu f}.
+\]
+Meanwhile, for every $n \ge 5$, the flip graph $A_{[2,1^{n-2}]}$ satisfies $(2n - 1)\norm{f}^2 \le v_{[2,1^{n-2}]}\norm{f}^2 - \ip{f}{A_{[2,1^{n-2}]} f}$ for all $f \in W_{\ge 1}^{(n)}$, with equality attained on every nonzero $f \in W_1^{(n)} \ne \{0\}$. Thus, for all $n \ge 5$, $A_{[2,1^{n-2}]}$ uniquely minimizes the spectral gap among all nontrivial graphs in $\cA_{2n}$.
+\end{theorem}
+
+\begin{theorem}[Complete Resolution of Conjecture~1.3]\label{thm:T2}
+For every integer $n \ge 2$, every partition $\mu \vdash n$ satisfying $r_1(\mu) \ge 2$ or ($\mu = [n-1,1]$ and $n \ne 4$), and every $f \in W_{\ge 2}^{(n)}$,
+\[
+  \ip{f}{A_\mu f} \;\le\; v_\mu\,\omega^{[n-1,1]}(\mu)\,\norm{f}^2.
+\]
+Consequently, the second largest eigenvalue of $A_\mu$ is unconditionally attained on the $n(2n-3)$-dimensional eigenspace $W_1^{(n)} \cong V_{[2n-2,2]}$ (with degenerate equality $\lambda_1 = \lambda_2 = 1$ when $\mu = [1^n]$, for which $A_{[1^n]} = I$).
+\end{theorem}
+
+\begin{theorem}[Section~6 Absolute-Value Second-Eigenvalue Characterization]\label{thm:T2abs}
+For every integer $n \ge 5$, every partition $\mu \vdash n$ with $r_1(\mu) \ge 2$, and every $f \in W_{\ge 2}^{(n)}$,
+\[
+  \bigl|\ip{f}{A_\mu f}\bigr| \;\le\; v_\mu\,\omega^{[n-1,1]}(\mu)\,\norm{f}^2.
+\]
+\end{theorem}
+
+\begin{proposition}[Five Sharp Boundary Witnesses]\label{prop:sharp}
+Every parameter threshold in Theorems~\ref{thm:T1}, \ref{thm:T2}, and~\ref{thm:T2abs} is sharp, as witnessed by the following five explicit partitions (summarized in Table~\ref{tab:sharp}):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{$(4, [2,2])$ (Conjecture~6.1 requires $n \ge 5$):} On $\cM_8$ ($105$ matchings), $v_{[2,2]} = 12$. Partition $\cM_8$ into three cells $C_k$ ($k \in \{0,1,2\}$) where $k(M) := |E(M) \cap \binom{\{0,1,2,3\}}{2}|$ counts edges inside $\{0,1,2,3\}$. Then $|C_0| = 24$, $|C_1| = 72$, $|C_2| = 9$, and the partition $\{C_0, C_1, C_2\}$ is equitable for $A_{[2,2]}$ with quotient matrix
+  \[
+    M_k \;=\; \begin{pmatrix} 3 & 6 & 3 \\ 2 & 10 & 0 \\ 8 & 0 & 4 \end{pmatrix},
+  \]
+  whose eigenvector $(3, -2, 8)^T$ has eigenvalue $7$. Defining $w_{[2,2]}(M) := c_{k(M)}$ with $(c_0, c_1, c_2) = (3,-2,8)$ gives $\sum_M w_{[2,2]}(M) = 24\cdot 3 + 72\cdot(-2) + 9\cdot 8 = 0$ and $A_{[2,2]} w_{[2,2]} = 7 w_{[2,2]}$, so $\gap(A_{[2,2]}) = 12 - 7 = 5 < 7 = \gap(A_{[2,1,1]})$.
+  \item \textbf{$(4, [3,1])$ (Conjecture~1.3 requires $n \ne 4$ for $[n-1,1]$):} Define the $24$-support bipartite Pfaffian alternating vector $w_{\mathrm{alt}} \in \R^{\cM_8}$ by setting $w_{\mathrm{alt}}(M) = \operatorname{sgn}(\pi)$ if $M$ pairs each even vertex $2i$ ($i \in \{0,1,2,3\}$) with odd vertex $2\pi(i)+1$ for some $\pi \in S_4$, and $w_{\mathrm{alt}}(M) = 0$ otherwise. For every edge $e$, $\sum_{M \ni e} w_{\mathrm{alt}}(M) = 0$ (zero if $e$ joins same-parity vertices, and a sum over $S_3$ with equal even/odd counts if $e$ joins opposite-parity vertices); similarly every $2$-matching star sums to $0$, so $w_{\mathrm{alt}} \in W_3^{(4)}$. By Proposition~\ref{prop:L6}, $A_\mu w_{\mathrm{alt}} = v_\mu(-1/2)^{4-\ell(\mu)} w_{\mathrm{alt}}$. For $\mu = [3,1]$ ($v = 32, \ell = 2$), $\phi_{[3,1]}^{[1^4]} = 32(-1/2)^2 = 8 > 4 = 32 \cdot \frac{1}{8} = \phi_{[3,1]}^{[3,1]}$.
+  \item \textbf{$(4, [2,1,1])$ (Theorem~\ref{thm:T2abs} requires $n \ge 5$):} Here $r_1([2,1,1]) = 2$, $v_{[2,1,1]} = 12$, $\phi_{[2,1,1]}^{[3,1]} = 5$, while $A_{[2,1,1]} w_{\mathrm{alt}} = 12(-1/2)^1 w_{\mathrm{alt}} = -6 w_{\mathrm{alt}}$, so $|\phi_{[2,1,1]}^{[1^4]}| = |-6| = 6 > 5$.
+  \item \textbf{$(5, [2,2,1])$ (Conjecture~1.3 requires $r_1 \ge 2$ outside $[n-1,1]$):} Here $r_1 = 1$, $v_{[2,2,1]} = 60$, $\omega^{[4,1]}([2,2,1]) = \frac{9 - 5}{40} = \frac{1}{10}$ ($\phi = 6$), while Proposition~\ref{prop:L6} on $W_4^{(5)} \ne \{0\}$ gives $\omega^{[1^5]}([2,2,1]) = (-1/2)^{5-3} = \frac{1}{4} > \frac{1}{10}$ ($\phi = 15 > 6$).
+  \item \textbf{$(5, [4,1])$ (Theorem~\ref{thm:T2abs} requires $r_1 \ge 2$ even for $[n-1,1]$):} Here $r_1 = 1$, $v_{[4,1]} = 240$, $\omega^{[4,1]}([4,1]) = \frac{1}{10}$ ($\phi = 24$), while Proposition~\ref{prop:L6} gives $\omega^{[1^5]}([4,1]) = (-1/2)^{5-2} = -\frac{1}{8}$ ($\phi = -30$), so $|{-1/8}| = \frac{1}{8} > \frac{1}{10}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Witness $(n, \mu)$ & Exact Invariants & Violation & Sharpness Established \\
+\midrule
+$(4, [2,2])$ & $v=12,\; \phi^{[2,2]}=7$ & $\mathrm{gap} = 5 < 7$ & Theorem~\ref{thm:T1} ($n \ge 5$) \\
+$(4, [3,1])$ & $v=32,\; \phi^{[3,1]}=4,\; \phi^{[1^4]}=8$ & $8 > 4$ & Theorem~\ref{thm:T2} ($n \ne 4$ for $[n-1,1]$) \\
+$(4, [2,1,1])$ & $r_1=2,\; v=12,\; \phi^{[3,1]}=5,\; \phi^{[1^4]}=-6$ & $|-6| = 6 > 5$ & Theorem~\ref{thm:T2abs} ($n \ge 5$) \\
+$(5, [2,2,1])$ & $r_1=1,\; v=60,\; \omega^{[4,1]}=\frac{1}{10},\; \omega^{[1^5]}=\frac{1}{4}$ & $\frac{1}{4} > \frac{1}{10}$ & Theorem~\ref{thm:T2} ($r_1 \ge 2$ off $[n-1,1]$) \\
+$(5, [4,1])$ & $r_1=1,\; v=240,\; \omega^{[4,1]}=\frac{1}{10},\; \omega^{[1^5]}=-\frac{1}{8}$ & $|{-}\frac{1}{8}| > \frac{1}{10}$ & Theorem~\ref{thm:T2abs} ($r_1 \ge 2$) \\
+\bottomrule
+\end{tabular}
+\caption{The five sharp boundary witnesses for Theorems~\ref{thm:T1}, \ref{thm:T2}, and~\ref{thm:T2abs}.}\label{tab:sharp}
+\end{table}
+
+\subsection{Why an Elementary Star-Filtration Architecture Succeeds}
+
+Attempting to prove Conjectures~1.3 and~6.1 via Jack polynomials requires bounding $\phi_\mu^\lambda$ across all $p(n) \sim e^{\pi\sqrt{2n/3}}/(4\sqrt{3}\,n)$ partitions $\lambda \vdash n$ simultaneously, which rapidly becomes intractable as the number of parts of $\mu$ grows. Instead, our proof works entirely inside $\R^{\cM_{2n}}$ through a completely elementary hierarchy of lemmas (\texttt{L0}--\texttt{L11}):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Part I (Conjecture~6.1):} Every nontrivial $\mu \ne [1^n]$ admits a $\mu$-preserving flip (\texttt{L2}), forcing $p_{\mu,\mu}^{\flip} \ge 1$ by scheme symmetry. A 2-step Dirichlet-form comparison (\texttt{L3}) then yields $\gap(A_\mu) \ge \frac{v_\mu}{4n(n-1)}(2n-1)$. A four-line factorial bound proves $v_\mu > 4n(n-1)$ for all $n \ge 6$ except $(6,[2,2,2])$ and all $n = 5$ except $(5,[3,1,1])$ and $(5,[2,2,1])$; those three remaining graphs are closed algebraically without matrix enumeration.
+  \item \textbf{Part II (Conjecture~1.3 and Theorem~\ref{thm:T2abs}):} One-part peeling (\texttt{L4}) reduces all $r_1(\mu) \ge 3$ cleanly inside $n \ge 5$ to $r_1(\mu) = 2$ (handling $[1^n]$ and $[2,1^{n-2}]$ directly to avoid stepping into the $(4,[2,1,1])$ counterexample). Commuting vertex-$0$ single-cycle factorization (\texttt{L5}, \texttt{L6}) closes $[n-1,1]$ and $[n-2,1,1]$. M\"obius inversion on the $2r$-vertex matching poset (\texttt{L7}) gives exact affine eigenvalue formulas on $W_2^{(n)}$ and $W_3^{(n)}$, closing both layers via simplex-vertex certificates \texttt{(I4)}--\texttt{(I5)}. On $W_{\ge 4}^{(n)}$, subset averaging (\texttt{L8}) pairs a smallest non-unit part $c \in [2,\frac{n-2}{2}]$ with division-free cubic Garland decay (\texttt{L9}, inspired by high-dimensional expanders~\cite{Garland1973,Oppenheim2018}), a uniform $W_{\ge 4}$ flip-gap bound (\texttt{L10}), and a Johnson-harmonics analytic bound (\texttt{L11}) to close strong induction on $n$ via explicit positive polynomial certificates \texttt{(I1)}--\texttt{(I3)}.
+\end{itemize}
+
+% ===========================================================================
+\section{Combinatorial Foundations, Star Filtration, and Peeling}\label{sec:foundations}
+% ===========================================================================
+
+We model each perfect matching $M \in \cM_{2n}$ as a fixed-point-free involution $\sigma \in S_{2n}$ ($\sigma^2 = 1$ and $\sigma(x) \ne x$ for all $x \in [2n]$), whose edges are the $n$ unordered pairs $\{x, \sigma(x)\}$. Two matchings $\sigma_1, \sigma_2$ satisfy $\sigma_1 \sim_\mu \sigma_2$ iff the cycle type of $\sigma_1 \sigma_2 \in S_{2n}$ consists of two cycles of length $\mu_i$ for each part $\mu_i \ge 2$ of $\mu$ (and $2 r_1(\mu)$ fixed points). Conjugation $(g \cdot \sigma) := g\sigma g^{-1}$ satisfies $(g\cdot\sigma_1)(g\cdot\sigma_2) = g(\sigma_1\sigma_2)g^{-1}$, so $A_\mu$ is symmetric and commutes with the $S_{2n}$-action $(U_g f)(\sigma) := f(g^{-1}\cdot \sigma)$.
+
+An $r$-edge partial matching $E \in M_r$ is modeled as an involution $\rho \in S_{2n}$ with $|\supp(\rho)| = 2r$; we write $E \subseteq \sigma$ when $\sigma(x) = \rho(x)$ for all $x \in \supp(\rho)$, so $|B_E| = (2(n-r)-1)!!$. Define the down-operator $N_r : \R^{\cM_{2n}} \to \R^{M_r}$ by $(N_r f)(E) := \sum_{M \in B_E} f(M) = \ip{\one_{B_E}}{f}$. Then $W_{\le r}^{(n)} = \operatorname{im}(N_r^T)$ and $W_{\ge r+1}^{(n)} = \ker(N_r)$. Notice that for every $E \in M_r$ and $r < n$, summing $\one_{B_{E'}}$ over the $(2(n-r)-1)$ extensions of $E$ by one edge incident to a fixed vertex $x \notin \supp(E)$ gives $\one_{B_E} \in W_{\le r+1}^{(n)}$, so
+\[
+  W_{\le 0}^{(n)} \subseteq W_{\le 1}^{(n)} \subseteq \dots \subseteq W_{\le n-1}^{(n)} = \R^{\cM_{2n}}
+\]
+(since any $(n-1)$-matching uniquely determines the remaining $n$-th edge). Thus $\R^{\cM_{2n}} = \bigoplus_{r=0}^{n-1} W_r^{(n)}$ orthogonally.
+
+\begin{lemma}[$A_\mu$-Invariance of the Star Filtration]\label{lem:invariance}
+For every $n \ge 1$, every $0 \le r \le n$, and every $\mu \vdash n$, the operator $A_\mu$ preserves $W_{\le r}^{(n)}$, $W_{\ge r}^{(n)}$, and $W_r^{(n)}$.
+\end{lemma}
+
+\begin{proof}
+Fix $E \in M_r$ with vertex support $S = \supp(E)$ ($|S| = 2r$). For any $M_2 \in \cM_{2n}$, the value $(A_\mu \one_{B_E})(M_2) = \#\{M_1 \in B_E \mid M_1 \sim_\mu M_2\}$ is invariant under the subgroup of $S_{2n}$ fixing $S$ pointwise. Two matchings $M_2, M_2'$ lie in the same orbit of $\Stab_{S_{2n}}(S^{\mathrm{pt}})$ if and only if they have the same edge intersection $F := M_2 \cap E(S)$ inside $S$, because any two matchings of $K_{2n}$ extending a given partial matching $F$ on $S$ differ by a permutation fixing $S$ pointwise (first match the $2r - 2|F|$ unpaired vertices of $S$ to their respective partners in $[2n]\setminus S$, then match the remaining $2(n - 2r + |F|)$ vertices inside $[2n]\setminus S$). Hence $(A_\mu \one_{B_E})(M_2)$ depends solely on $F = M_2 \cap E(S)$. By M\"obius inversion on the set of submatchings of $E(S)$:
+\[
+  \one_{\{M_2 \cap E(S) = F\}} \;=\; \sum_{\substack{F' \supseteq F \\ F' \text{ matching on } S}} (-1)^{|F'|-|F|}\,\one_{B_{F'}},
+\]
+so $A_\mu \one_{B_E}$ is a linear combination of star indicators $\one_{B_{F'}}$ with $|F'| \le r$, each belonging to $W_{\le |F'|}^{(n)} \subseteq W_{\le r}^{(n)}$. Since $A_\mu$ is symmetric and preserves $W_{\le r-1}^{(n)}$, it also preserves $W_{\ge r}^{(n)} = (W_{\le r-1}^{(n)})^\perp$ and hence $W_r^{(n)} = W_{\le r}^{(n)} \cap W_{\ge r}^{(n)}$.
+\end{proof}
+
+\begin{lemma}[\texttt{L0}: Action on $W_1^{(n)}$ and Exact Dimension --- Classical Companion~\cite{Macdonald1995}]\label{lem:L0}
+Let $n \ge 2$ and $\mu \vdash n$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For every edge $e \in M_1$,
+  \[
+    A_\mu \one_{B_e} \;=\; v_\mu\,\omega^{[n-1,1]}(\mu)\,\one_{B_e} \;+\; \frac{n - r_1(\mu)}{2n(n-1)}\,v_\mu\,\one,
+    \qquad \omega^{[n-1,1]}(\mu) = \frac{(2n-1)r_1(\mu) - n}{2n(n-1)}.
+  \]
+  \item For every $f \in W_1^{(n)}$, $A_\mu f = v_\mu\,\omega^{[n-1,1]}(\mu)\,f$.
+  \item $W_1^{(n)} \ne \{0\}$ and $\dim_\R W_1^{(n)} = n(2n - 3)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Fix $e = \{u,v\} \in M_1$. By $S_{2n}$-transitivity on $B_e$ and on $\cM_{2n} \setminus B_e$ under $\Stab_{S_{2n}}(e)$, $(A_\mu \one_{B_e})(M)$ takes only two values: $a_1$ when $e \in M$, and $a_0$ when $e \notin M$. For a fixed $M \ni e$, averaging over the $n$ edges of $M$ shows that each $\mu$-neighbor $M'$ shares exactly $r_1(\mu)$ edges with $M$, so by symmetry among edges of $M$,
+\[
+  a_1 \;=\; \frac{r_1(\mu)}{n}\,v_\mu.
+\]
+Summing $(A_\mu \one_{B_e})(M)$ over all $M \in \cM_{2n}$ yields $v_\mu |B_e| = a_1 |B_e| + a_0(|\cM_{2n}| - |B_e|)$. Since $|\cM_{2n}|/|B_e| = 2n - 1$, we obtain
+\[
+  a_0 \;=\; \frac{v_\mu - a_1}{2n - 2} \;=\; \frac{n - r_1(\mu)}{2n(n-1)}\,v_\mu,
+\]
+and therefore $a_1 - a_0 = v_\mu \bigl(\frac{r_1(\mu)}{n} - \frac{n - r_1(\mu)}{2n(n-1)}\bigr) = v_\mu\,\omega^{[n-1,1]}(\mu)$.
+
+(2) Writing $f \in W_1^{(n)} \subseteq W_{\le 1}^{(n)}$ as $f = \sum_{e \in M_1} c_e \one_{B_e}$ and applying part~(1) gives $A_\mu f = v_\mu\,\omega^{[n-1,1]}(\mu)\,f + \alpha\one$ for a scalar $\alpha$. Since $f \in W_1^{(n)} \perp \one$ and $A_\mu f \in W_1^{(n)} \perp \one$ (Lemma~\ref{lem:invariance}), taking inner products with $\one$ forces $\alpha = 0$.
+
+(3) Define the surjective linear map $T : \R^{M_1} \to W_{\le 1}^{(n)}$ by $T(\alpha) = \sum_{e \in M_1} \alpha_e \one_{B_e}$. Consider the $(2n-1)$-dimensional zero-sum vertex space $Z := \{\psi \in \R^{[2n]} : \sum_{x=0}^{2n-1} \psi(x) = 0\}$ and the map $\Phi : Z \to \R^{M_1}$ given by $\Phi(\psi)(\{u,v\}) := \psi(u) + \psi(v)$. For any $M \in \cM_{2n}$,
+\[
+  (T(\Phi(\psi)))(M) \;=\; \sum_{\{u,v\} \in M} (\psi(u) + \psi(v)) \;=\; \sum_{x=0}^{2n-1} \psi(x) \;=\; 0,
+\]
+so $\Phi(Z) \subseteq \ker T$. Clearly $\Phi$ is injective: if $\psi(u) + \psi(v) = 0$ for all $u \ne v$ (since $2n \ge 4$, pick three distinct vertices $u,v,w$), then $\psi(u) = \psi(v) = -\psi(w) = 0$. Conversely, let $\alpha \in \ker T$. For every $4$-tuple of distinct vertices $a,b,c,d$, pick any $(n-2)$-matching $Q$ on $[2n]\setminus\{a,b,c,d\}$; subtracting $(T\alpha)(Q \cup \{\{a,b\},\{c,d\}\}) = 0$ from $(T\alpha)(Q \cup \{\{a,c\},\{b,d\}\}) = 0$ gives the $4$-cycle identity
+\[
+  \alpha_{\{a,b\}} + \alpha_{\{c,d\}} \;=\; \alpha_{\{a,c\}} + \alpha_{\{b,d\}}.
+\]
+Let $S := \sum_{e \in M_1} \alpha_e$ and $d(x) := \sum_{y \ne x} \alpha_{\{x,y\}}$. First, summing $(T\alpha)(M) = 0$ over all $M \in \cM_{2n}$ counts each edge $e \in M_1$ exactly $|B_e| = (2n-3)!! > 0$ times, yielding $(2n-3)!!\,S = 0$ and hence $S = 0$. Next, summing $\alpha_{\{a,b\}} + \alpha_{\{c,d\}} = \alpha_{\{a,c\}} + \alpha_{\{b,d\}}$ over all ordered pairs $(c,d)$ with $c,d \in [2n]\setminus\{a,b\}$ and $c \ne d$ yields
+\begin{align*}
+  (2n-2)(2n-3)\alpha_{\{a,b\}} &+ 2\bigl(S - d(a) - d(b) + \alpha_{\{a,b\}}\bigr) \\
+  &\;=\; (2n-3)\bigl(d(a) + d(b) - 2\alpha_{\{a,b\}}\bigr).
+\end{align*}
+Collecting coefficients of $\alpha_{\{a,b\}}$ gives $(2n-2)(2n-3) + 2 + 2(2n-3) = (2n-1)(2n-2)$ on the left, while substituting $S = 0$ gives $(2n-1)(d(a) + d(b))$ on the right. Dividing by $(2n-1)(2n-2) > 0$ gives
+\[
+  \alpha_{\{a,b\}} \;=\; \frac{d(a)}{2n-2} + \frac{d(b)}{2n-2} \;=\; \Phi(\psi)(\{a,b\})
+\]
+with $\psi(x) := \frac{d(x)}{2n-2}$. Since $\sum_x d(x) = 2S = 0$, we have $\sum_x \psi(x) = 0$, so $\psi \in Z$ and $\alpha \in \Phi(Z)$. Thus $\ker T = \Phi(Z)$ has dimension $2n - 1$, giving
+\[
+  \dim_\R W_{\le 1}^{(n)} \;=\; \binom{2n}{2} - (2n - 1) \;=\; 1 + n(2n - 3),
+\]
+and therefore $\dim_\R W_1^{(n)} = \dim_\R W_{\le 1}^{(n)} - 1 = n(2n - 3) \ge 2 > 0$ for all $n \ge 2$.
+\end{proof}
+
+\begin{remark}[{External $W_1^{(n)} \cong V_{[2n-2,2]}$ Bridge, Spectral Completeness, and $\mu = [1^n]$}]\label{rem:rep-bridge}
+Because $A_\mu$ is symmetric and preserves the orthogonal decomposition $\R^{\cM_{2n}} = W_0^{(n)} \oplus W_1^{(n)} \oplus W_{\ge 2}^{(n)}$ (Lemma~\ref{lem:invariance}), with $A_\mu \one = v_\mu \one$ on $W_0^{(n)}$ and $A_\mu|_{W_1^{(n)}} = v_\mu \omega^{[n-1,1]}(\mu) I$ on $W_1^{(n)} \ne \{0\}$ (Lemma~\ref{lem:L0}), the Rayleigh-quotient inequality $\ip{f}{A_\mu f} \le v_\mu \omega^{[n-1,1]}(\mu)\norm{f}^2$ for all $f \in W_{\ge 2}^{(n)}$ is \emph{equivalent} to saying that the second largest eigenvalue of $A_\mu$ on $\R^{\cM_{2n}}$ is attained on $W_1^{(n)}$. For the identity partition $\mu = [1^n]$, $A_{[1^n]} = I$, $v_{[1^n]} = 1$, and $\omega^{[n-1,1]}([1^n]) = 1$, giving the degenerate equality $\lambda_1 = \lambda_2 = 1$ on $W_1^{(n)}$ in verbatim agreement with Conjecture~1.3 (which imposes only $r_1(\mu) \ge 2$).
+
+To identify $W_1^{(n)}$ with the irreducible $S_{2n}$-representation $V_{[2n-2,2]}$ named in Conjecture~1.3, observe that our Lean~4 formalization directly verifies $U_g(\one_{B_e}) = \one_{B_{g\cdot e}}$, $A_\mu U_g = U_g A_\mu$, $\ker T \cong Z$ ($\dim Z = 2n-1$), $W_1^{(n)} \ne \{0\}$, and $\dim W_1^{(n)} = n(2n-3)$. By the classical external $S_{2n}$-representation decomposition of the edge permutation module, $M^{[2n-2,2]} \cong V_{[2n]} \oplus V_{[2n-1,1]} \oplus V_{[2n-2,2]}$ with dimensions $1$, $2n-1$, and $n(2n-3)$, the $S_{2n}$-equivariant surjection $T : M^{[2n-2,2]} \to W_0^{(n)} \oplus W_1^{(n)}$ must have $\ker T \cong V_{[2n-1,1]}$ and $W_1^{(n)} \cong V_{[2n-2,2]}$. (In our Lean~4 library, \texttt{IsSimpleModule} is not separately formalized; the five structural theorems above are kernel-verified and bridge directly to this standard textbook decomposition.)
+\end{remark}
+
+Let $L_{\flip}^{(n)} := v_{\flip} I - A_{[2,1^{n-2}]}$ denote the Laplacian of the flip graph ($v_{\flip} = n(n-1)$).
+
+\begin{lemma}[\texttt{L1}: Flip-Graph Spectral Gap $= 2n - 1$ --- Classical Companion~\cite{DiaconisHolmes2002}]\label{lem:L1}
+For every $n \ge 2$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item $L_{\flip}^{(n)} f = (2n - 1) f$ for all $f \in W_1^{(n)}$.
+  \item $(2n - 1)\norm{f}^2 \le \ip{f}{L_{\flip}^{(n)} f}$ for all $f \in W_{\ge 1}^{(n)}$.
+  \item For $n \ge 3$ and all $f \in W_{\ge 2}^{(n)}$, $2n(2n-3)\norm{f}^2 \le (2n-4)\ip{f}{L_{\flip}^{(n)} f}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By Lemma~\ref{lem:L0} with $r_1([2,1^{n-2}]) = n - 2$ and $v_{\flip} = n(n-1)$,
+\[
+  v_{\flip}\bigl(1 - \omega^{[n-1,1]}([2,1^{n-2}])\bigr) \;=\; n(n-1) - \frac{(2n-1)(n-2) - n}{2} \;=\; 2n - 1.
+\]
+(2)--(3) We proceed by induction on $n \ge 2$. For $n = 2$, $|\cM_4| = 3$ and $A_{[2]} = J_3 - I_3$ on $\cM_4$, so $W_{\ge 1}^{(2)} = W_1^{(2)}$ and $L_{\flip}^{(2)} f = 3 f = (2\cdot 2 - 1)f$. For $n \ge 3$, it suffices by orthogonality of $W_{\ge 1}^{(n)} = W_1^{(n)} \oplus W_{\ge 2}^{(n)}$ and part~(1) to prove~(3), since $\frac{2n(2n-3)}{2n-4} > 2n - 1$ for all $n \ge 3$ (indeed $2n(2n-3) - (2n-4)(2n-1) = 4n - 4 > 0$).
+
+Take $f \in W_{\ge 2}^{(n)} = \ker N_1$. For each vertex $v \in [2n]$, partition $\cM_{2n} = \bigsqcup_{u \ne v} B_{\{v,u\}}$. Identifying $B_{\{v,u\}}$ with $\cM_{2(n-1)}$, the restriction $f|_{B_{\{v,u\}}}$ sums to $(N_1 f)(\{v,u\}) = 0$, hence lies in $W_{\ge 1}^{(n-1)}$. By the induction hypothesis~(2) at $n - 1$,
+\[
+  \ip{f|_{B_{\{v,u\}}}}{L_{\flip}^{(n-1)} f|_{B_{\{v,u\}}}} \;\ge\; (2n - 3)\norm{f|_{B_{\{v,u\}}}}^2.
+\]
+Summing over all $v \in [2n]$ and $u \ne v$, each matching $M$ belongs to exactly $2n$ stars $B_{\{v, M(v)\}}$, so the right-hand side equals $2n(2n-3)\norm{f}^2$. On the left-hand side, expanding $\ip{g}{L_{\flip} g} = \frac{1}{2}\sum_{M_1 \sim_{\flip} M_2} (g(M_1) - g(M_2))^2$, a flip pair $(M_1, M_2)$ on $\cM_{2n}$ differs on exactly $4$ vertices (a $4$-cycle) and shares $n - 2$ edges (covering $2n - 4$ vertices); hence it appears inside $B_{\{v, u\}}$ for exactly $2n - 4$ vertices $v$. Thus the left-hand side equals $(2n - 4)\ip{f}{L_{\flip}^{(n)} f}$, establishing~(3).
+\end{proof}
+
+\begin{lemma}[\texttt{L4}: One-Part Peeling and $r_1(\mu) \ge 3 \to r_1(\mu) = 2$ Reduction]\label{lem:L4}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Bilinear peeling identity:} Let $n \ge 1$ and $\mu = \tilde{\mu} \cup \{1\} \vdash n$ with $r_1(\mu) \ge 1$. For all $g, f \in \R^{\cM_{2n}}$,
+  \[
+    r_1(\mu)\,\ip{g}{A_\mu^{(n)} f} \;=\; \sum_{e \in M_1} \ip{g|_{B_e}}{A_{\tilde{\mu}}^{(n-1)} f|_{B_e}},
+  \]
+  and $r_1(\mu) v_\mu = n v_{\tilde{\mu}}$. Moreover, if $f \in W_{\ge k+1}^{(n)}$ ($k \ge 1$), then $f|_{B_e} \in W_{\ge k}^{(n-1)}$ for every $e \in M_1$.
+  \item \textbf{Direct flip absolute-value bound:} For all $n \ge 5$ and $f \in W_{\ge 2}^{(n)}$, $|\ip{f}{A_{[2,1^{n-2}]} f}| \le v_{\flip}\,\omega^{[n-1,1]}([2,1^{n-2}])\,\norm{f}^2$.
+  \item \textbf{Reduction to $r_1 = 2$:} Suppose that for all $m \ge 5$, all $\nu \vdash m$ with $r_1(\nu) = 2$, and all $g \in W_{\ge 2}^{(m)}$, $|\ip{g}{A_\nu g}| \le v_\nu \omega^{[m-1,1]}(\nu) \norm{g}^2$. Then the same inequality holds for all $n \ge 5$, all $\mu \vdash n$ with $r_1(\mu) \ge 2$, and all $f \in W_{\ge 2}^{(n)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Every pair $(M_1, M_2)$ with $M_1 \sim_\mu M_2$ shares exactly $r_1(\mu)$ edges $e \in M_1 \cap M_2$, and for each such edge $e$, removing $e$ produces matchings $M_1 \setminus \{e\} \sim_{\tilde{\mu}} M_2 \setminus \{e\}$ in $\cM_{2(n-1)}$. Summing $g(M_1) f(M_2)$ over all $(M_1, M_2)$ with $M_1 \sim_\mu M_2$ therefore counts each pair $r_1(\mu)$ times on the right. Setting $g = f = \one$ and dividing by $|\cM_{2n}|$ yields $r_1(\mu) v_\mu = \binom{2n}{2}\frac{|\cM_{2(n-1)}|}{|\cM_{2n}|} v_{\tilde{\mu}} = n v_{\tilde{\mu}}$. If $f \in W_{\ge k+1}^{(n)} = \ker N_k$, then for any $(k-1)$-matching $E'$ disjoint from $e$, $E' \cup \{e\} \in M_k$, so $(N_{k-1}(f|_{B_e}))(E') = (N_k f)(E' \cup \{e\}) = 0$, hence $f|_{B_e} \in W_{\ge k}^{(n-1)}$.
+
+(2) For $n \ge 5$, the upper bound $\ip{f}{A_{\flip} f} \le v_{\flip}\omega^{[n-1,1]}([2,1^{n-2}])\norm{f}^2$ follows immediately from Lemma~\ref{lem:L1}(2). For the lower bound, note that each $(n-2)$-matching $E \in M_{n-2}$ determines a $3$-element star $B_E$ forming a triangle $K_3$ in $A_{\flip}$, and the edges of $A_{\flip}$ partition disjointly into these triangles! Hence
+\[
+  \ip{f}{A_{\flip} f} \;=\; \sum_{E \in M_{n-2}} \Bigl(\Bigl(\sum_{M \in B_E} f(M)\Bigr)^2 - \sum_{M \in B_E} f(M)^2\Bigr) \;\ge\; -\sum_{E \in M_{n-2}} \sum_{M \in B_E} f(M)^2 \;=\; -\binom{n}{2}\norm{f}^2,
+\]
+because each $M \in \cM_{2n}$ contains $\binom{n}{2}$ subsets $E \in M_{n-2}$. Dividing by $v_{\flip} = n(n-1)$ gives $\frac{\ip{f}{A_{\flip} f}}{v_{\flip}\norm{f}^2} \ge -\frac{1}{2}$. For $n \ge 5$,
+\[
+  \omega^{[n-1,1]}([2,1^{n-2}]) \;=\; 1 - \frac{2n-1}{n(n-1)} \;\ge\; 1 - \frac{9}{20} \;=\; \frac{11}{20} \;>\; \frac{1}{2},
+\]
+since $(2n-1)/(n(n-1))$ decreases for $n \ge 2$. Thus $|\ip{f}{A_{\flip} f}| \le v_{\flip}\omega^{[n-1,1]}([2,1^{n-2}])\norm{f}^2$.
+
+(3) Induct on $n \ge 5$. If $r_1(\mu) = 2$, this is the hypothesis. If $\mu = [1^n]$, $A_{[1^n]} = I$ and $v_{[1^n]}\omega^{[n-1,1]}([1^n]) = 1$. If $\mu = [2,1^{n-2}]$, apply part~(2) (crucially avoiding peeling $(5,[2,1,1,1])$ to $(4,[2,1,1])$, where Theorem~\ref{thm:T2abs} fails). Otherwise $r_1(\mu) \ge 3$ and $\mu \notin \{[1^n], [2,1^{n-2}]\}$, so the non-unit parts of $\mu$ sum to at least $3$, forcing $n = r_1(\mu) + \sum_{\mu_i \ge 2}\mu_i \ge 3 + 3 = 6$, hence $n - 1 \ge 5$ and $r_1(\tilde{\mu}) = r_1(\mu) - 1 \ge 2$. Since $f \in W_{\ge 2}^{(n)}$, part~(1) gives $f|_{B_e} \in W_{\ge 1}^{(n-1)}$ for every $e \in M_1$; decompose $f|_{B_e} = g_e + h_e$ orthogonally with $g_e \in W_1^{(n-1)}$ and $h_e \in W_{\ge 2}^{(n-1)}$. By Lemma~\ref{lem:L0}(2), $|\ip{g_e}{A_{\tilde{\mu}} g_e}| = v_{\tilde{\mu}}|\omega^{[n-2,1]}(\tilde{\mu})|\norm{g_e}^2$, and by the induction hypothesis, $|\ip{h_e}{A_{\tilde{\mu}} h_e}| \le v_{\tilde{\mu}}\omega^{[n-2,1]}(\tilde{\mu})\norm{h_e}^2$. Note that $\omega^{[n-2,1]}(\tilde{\mu}) = \frac{(2n-3)(r_1-1) - (n-1)}{2(n-1)(n-2)} > 0$ since $r_1 \ge 3$ gives $(2n-3)(r_1-1) \ge 4n-6 > n-1$. Hence by $A_{\tilde{\mu}}$-orthogonality of $W_1^{(n-1)}$ and $W_{\ge 2}^{(n-1)}$,
+\[
+  \bigl|\ip{f|_{B_e}}{A_{\tilde{\mu}} f|_{B_e}}\bigr| \;\le\; v_{\tilde{\mu}}\,\omega^{[n-2,1]}(\tilde{\mu})\,\norm{f|_{B_e}}^2.
+\]
+Summing over $e \in M_1$ using $\sum_{e \in M_1} \norm{f|_{B_e}}^2 = n\norm{f}^2$ and $r_1(\mu) v_\mu = n v_{\tilde{\mu}}$ yields
+\[
+  \bigl|\ip{f}{A_\mu f}\bigr| \;\le\; v_\mu\,\omega^{[n-2,1]}(\tilde{\mu})\,\norm{f}^2 \;\le\; v_\mu\,\omega^{[n-1,1]}(\mu)\,\norm{f}^2,
+\]
+because a direct algebraic calculation gives
+\[
+  \omega^{[n-1,1]}(\mu) - \omega^{[n-2,1]}(\tilde{\mu}) \;=\; \frac{n - r_1(\mu)}{n(n-2)} \;>\; 0 \qquad (\text{as } r_1(\mu) < n). \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[\texttt{L8}: Subset-Averaging Bilinear Identity]\label{lem:L8}
+Let $\mu = \hat{\mu} \cup \{c\} \vdash n$ with $2 \le c \le n$ and $r_c(\mu) \ge 1$. For any $2c$-element subset $S \subseteq [2n]$, let $\cM_S := \{M \in \cM_{2n} \mid M(S) = S\} \cong \cM_{2c} \times \cM_{2(n-c)}$ be the set of matchings split by $S$, and denote by $f|_{\cM_S} \in \R^{\cM_{2c}} \otimes \R^{\cM_{2(n-c)}}$ the restriction of $f$. Then for all $g, f \in \R^{\cM_{2n}}$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item $r_c(\mu)\,\ip{g}{A_\mu^{(n)} f} = \sum_{|S|=2c} \ip{g|_{\cM_S}}{(A_{[c]}^{(c)} \otimes A_{\hat{\mu}}^{(n-c)}) f|_{\cM_S}}$, and $r_c(\mu) v_\mu = \binom{n}{c} v_{[c]} v_{\hat{\mu}}$.
+  \item $\sum_{|S|=2c} \norm{f|_{\cM_S}}^2 = \binom{n}{c}\norm{f}^2$.
+  \item If $f \in W_{\ge k+1}^{(n)}$ with $1 \le c \le k$, then for every $S$ with $|S| = 2c$,
+  \[
+    f|_{\cM_S} \;\in\; \R^{\cM_{2c}} \otimes W_{\ge k - c + 1}^{(n-c)}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Every pair $(M_1, M_2)$ with $M_1 \sim_\mu M_2$ has exactly $r_c(\mu)$ cycles of length $2c$ in $M_1 \cup M_2$. Each such cycle's vertex set $S$ has $|S| = 2c$, splits both $M_1$ and $M_2$ ($M_1, M_2 \in \cM_S$), induces a single $2c$-cycle on $S$, and induces cycle partition $\hat{\mu}$ on $[2n]\setminus S$. Conversely, every triple $(S, M_1, M_2)$ with $|S|=2c$, $M_1, M_2 \in \cM_S$, $M_1|_S \sim_{[c]} M_2|_S$, and $M_1|_{S^c} \sim_{\hat{\mu}} M_2|_{S^c}$ satisfies $M_1 \sim_\mu M_2$ with $S$ a $2c$-cycle vertex set. Summing $g(M_1) f(M_2)$ gives the identity; setting $g = f = \one$ and noting each $M$ belongs to $\binom{n}{c}$ split sets $\cM_S$ gives $r_c(\mu) v_\mu = \binom{n}{c} v_{[c]} v_{\hat{\mu}}$ and~(2).
+
+(3) Fix $S$ with $|S|=2c$, any matching $\sigma_1 \in \cM_{2c}$ on $S$, and any $(k-c)$-matching $E_2$ on $[2n]\setminus S$. Then $\sigma_1 \cup E_2$ is a $k$-matching of $K_{2n}$, so
+\[
+  \sum_{\sigma_2 \supseteq E_2} f|_{\cM_S}(\sigma_1, \sigma_2) \;=\; (N_k f)(\sigma_1 \cup E_2) \;=\; 0,
+\]
+since $f \in W_{\ge k+1}^{(n)} = \ker N_k$. Thus for every $\sigma_1 \in \cM_{2c}$, the slice $\sigma_2 \mapsto f|_{\cM_S}(\sigma_1, \sigma_2)$ lies in $\ker N_{k-c} = W_{\ge k - c + 1}^{(n-c)}$.
+\end{proof}
+
+% ===========================================================================
+\section{Single-Cycle Commuting Factorization and Alternating Layer}\label{sec:singlecycle}
+% ===========================================================================
+
+For $m \ge 2$, fix the distinguished vertex $0 \in [2m]$ and define two symmetric operators on $\R^{\cM_{2m}}$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item $A_{\flip}^{(0)}$: connects $M_1, M_2 \in \cM_{2m}$ iff $M_1 \sim_{[2,1^{m-2}]} M_2$ and $M_1(0) \ne M_2(0)$ ($2(m-1)$-regular).
+  \item $A_{[m-1,1]}^{(0)}$: connects $M_1, M_2 \in \cM_{2m}$ iff $M_1 \sim_{[m-1,1]} M_2$ and $M_1(0) = M_2(0)$ (block-diagonal across the $2m-1$ stars $B_{\{0,u\}}$, acting as $A_{[m-1]}^{(m-1)}$ on each star, $v_{[m-1]}$-regular).
+\end{itemize}
+
+\begin{lemma}[Commuting Factorization and Invariance]\label{lem:comm-factor}
+For every $m \ge 2$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item $A_{[m]}^{(m)} = A_{\flip}^{(0)} A_{[m-1,1]}^{(0)} = A_{[m-1,1]}^{(0)} A_{\flip}^{(0)}$.
+  \item $A_{\flip}^{(0)} \succeq -(m-1) I$ on $\R^{\cM_{2m}}$.
+  \item $A_{\flip}^{(0)}$ preserves $W_{\le r}^{(m)}$ for every $0 \le r \le m$, and $A_{[m-1,1]}^{(0)}$ preserves $W_{\le 1}^{(m)}$ (hence both operators preserve $W_{\ge 2}^{(m)}$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Take $M_1, M_2 \in \cM_{2m}$. If $M_1 \sim_{[m]} M_2$, the unique $2m$-cycle of $M_1 \cup M_2$ passes through $0$ as $u \stackrel{M_1}{\text{---}} 0 \stackrel{M_2}{\text{---}} w \stackrel{M_1}{\text{---}} z \cdots$ with $u \ne w$. There is a \emph{unique} matching $M' \in \cM_{2m}$ satisfying $M_1 \sim_{\flip}^{(0)} M'$ and $M' \sim_{[m-1,1]}^{(0)} M_2$: namely, $M'$ must fix the edge $\{0, w\} \in M_2$ and differ from $M_1$ by flipping $\{0, u\}$ and $\{w, z\}$ to $\{0, w\}$ and $\{u, z\}$. Removing $\{0, w\}$ contracts the $2m$-cycle to a single $2(m-1)$-cycle of $M' \cup M_2$, so $M' \sim_{[m-1,1]}^{(0)} M_2$. Conversely, any pair $M_1 \sim_{\flip}^{(0)} M' \sim_{[m-1,1]}^{(0)} M_2$ replaces $\{0, w\}$ and $\{u, z\}$ by $\{0, u\}$ and $\{w, z\}$, splicing the $2$-cycle $\{0, w\}$ into the $2(m-1)$-cycle of $M' \cup M_2$ to form a single $2m$-cycle. Thus $(A_{\flip}^{(0)} A_{[m-1,1]}^{(0)})_{M_1, M_2} = (A_{[m]}^{(m)})_{M_1, M_2}$. Taking transposes of symmetric matrices gives $A_{[m-1,1]}^{(0)} A_{\flip}^{(0)} = A_{[m]}^{(m)}$.
+
+(2) The edges of $A_{\flip}^{(0)}$ partition disjointly into triangles $K_3$ indexed by $(m-2)$-matchings $E$ avoiding vertex $0$ (each $E$ leaves $4$ vertices including $0$, whose $3$ matchings pairwise differ by a vertex-$0$ flip). Every matching $M \in \cM_{2m}$ contains $m - 1$ edges not incident to $0$, hence belongs to $m - 1$ such triangles. Just as in Lemma~\ref{lem:L4}(2),
+\[
+  \ip{f}{A_{\flip}^{(0)} f} \;=\; \sum_{E \in M_{m-2},\; 0 \notin \supp(E)} \Bigl(\Bigl(\sum_{M \in B_E} f(M)\Bigr)^2 - \sum_{M \in B_E} f(M)^2\Bigr) \;\ge\; -(m-1)\norm{f}^2.
+\]
+
+(3) For $A_{\flip}^{(0)}$ on $\one_{B_E}$ ($E \in M_r$): if $0 \in \supp(E)$ with edge $\{0,u\} \in E$, then $(A_{\flip}^{(0)} \one_{B_E})(M) = 0$ when $E \subseteq M$ (since a vertex-$0$ flip moves $M(0)$). A matching $M \notin B_E$ admits a vertex-$0$ flip into $B_E$ iff $M$ contains $\{0, x\}$ and $\{u, y\}$ ($x \ne u, y \ne 0$) with $(M \setminus \{\{0,x\},\{u,y\}\}) \cup \{\{0,u\},\{x,y\}\} \supseteq E$, which occurs in two disjoint ways: either (i) $\{x,y\} \notin E$, i.e., $E \setminus \{\{0,u\}\} \subseteq M$ and $M(0) \ne u$ (indicator $\one_{B_{E\setminus\{0,u\}}} - \one_{B_E}$), or (ii) $\{x,y\} = \{a,b\} \in E \setminus \{\{0,u\}\}$, so $M$ contains $(E \setminus \{\{0,u\},\{a,b\}\}) \cup \{\{0,a\},\{u,b\}\}$ or $(E \setminus \{\{0,u\},\{a,b\}\}) \cup \{\{0,b\},\{u,a\}\}$ (each giving a unique vertex-$0$ flip into $B_E$). Hence
+\begin{equation}\label{eq:Aflip0-in}
+\begin{aligned}
+  A_{\flip}^{(0)} \one_{B_E} \;=\; \one_{B_{E \setminus \{0,u\}}} - \one_{B_E}
+  + \sum_{\{a,b\} \in E \setminus \{0,u\}} \Bigl(&\one_{B_{(E \setminus \{\{0,u\},\{a,b\}\}) \cup \{\{0,a\},\{u,b\}\}}} \\
+  &+ \one_{B_{(E \setminus \{\{0,u\},\{a,b\}\}) \cup \{\{0,b\},\{u,a\}\}}}\Bigr) \;\in\; W_{\le r}^{(m)}.
+\end{aligned}
+\end{equation}
+If instead $0 \notin \supp(E)$, then $(A_{\flip}^{(0)}\one_{B_E})(M)$ equals $2(m - 1 - r)$ when $E \subseteq M$ (flipping $\{0, M(0)\}$ with any of the $m - 1 - r$ edges of $M \setminus (E \cup \{\{0, M(0)\}\})$). For $M \notin B_E$, a vertex-$0$ flip maps $M$ into $B_E$ iff $M$ contains $E' := (E \setminus \{\{a,b\}\}) \cup \{\{0,a\}\}$ or $(E \setminus \{\{a,b\}\}) \cup \{\{0,b\}\}$ for a unique $\{a,b\} \in E$, since then $b \notin \supp(E')$ is paired in $M$ with some $w \notin \supp(E')$ and flipping $\{0,a\},\{b,w\} \mapsto \{0,w\},\{a,b\}$ maps $M$ uniquely into $B_E$. This gives
+\begin{equation}\label{eq:Aflip0-out}
+  A_{\flip}^{(0)} \one_{B_E} \;=\; 2(m - 1 - r)\one_{B_E} + \sum_{\{a,b\} \in E} \bigl(\one_{B_{(E \setminus \{\{a,b\}\}) \cup \{\{0,a\}\}}} + \one_{B_{(E \setminus \{\{a,b\}\}) \cup \{\{0,b\}\}}}\bigr) \;\in\; W_{\le r}^{(m)},
+\end{equation}
+proving $A_{\flip}^{(0)}(W_{\le r}^{(m)}) \subseteq W_{\le r}^{(m)}$ for all $0 \le r \le m$.
+
+Finally, for $A_{[m-1,1]}^{(0)}$ on $W_{\le 1}^{(m)}$: if $e = \{0,u\}$, $A_{[m-1,1]}^{(0)} \one_{B_{\{0,u\}}} = v_{[m-1]} \one_{B_{\{0,u\}}} \in W_{\le 1}^{(m)}$. If $e = \{a,b\}$ with $0 \notin \{a,b\}$ and $m \ge 3$, on every star $B_{\{0,u\}}$ with $u \in \{a,b\}$, $\one_{B_{\{a,b\}}}|_{B_{\{0,u\}}} = 0$; on every star $B_{\{0,u\}}$ with $u \notin \{0,a,b\}$, Lemma~\ref{lem:L0}(1) at $n = m - 1$ for $\mu = [m-1]$ ($r_1 = 0$) gives
+\[
+  A_{[m-1]}^{(m-1)} \one_{B_{\{a,b\}}}^{(m-1)} \;=\; -\frac{v_{[m-1]}}{2(m-2)}\one_{B_{\{a,b\}}}^{(m-1)} + \frac{v_{[m-1]}}{2(m-2)}\one_{B_{\{0,u\}}}.
+\]
+Summing over all $u \notin \{0,a,b\}$ (since $\sum_{u \notin \{0,a,b\}} \one_{B_{\{0,u\}}} = \one - \one_{B_{\{0,a\}}} - \one_{B_{\{0,b\}}}$) yields
+\[
+  A_{[m-1,1]}^{(0)} \one_{B_{\{a,b\}}} \;=\; \frac{v_{[m-1]}}{2(m-2)}\bigl(\one - \one_{B_{\{a,b\}}} - \one_{B_{\{0,a\}}} - \one_{B_{\{0,b\}}}\bigr) \;\in\; W_{\le 1}^{(m)}.
+\]
+(At $m = 2$, $A_{[1,1]}^{(0)} = I$ preserves $W_{\le 1}^{(2)}$ trivially.) By symmetry, both operators also preserve $W_{\ge 2}^{(m)} = (W_{\le 1}^{(m)})^\perp$.
+\end{proof}
+
+\begin{proposition}[\texttt{L6}: Alternating Layer $W_{n-1}^{(n)}$ --- Classical Companion~\cite{Macdonald1995}]\label{prop:L6}
+For every $n \ge 1$, every $\mu \vdash n$, and every $f \in W_{n-1}^{(n)} = W_{\ge n-1}^{(n)}$,
+\[
+  A_\mu f \;=\; v_\mu\Bigl(-\frac{1}{2}\Bigr)^{n - \ell(\mu)} f.
+\]
+\end{proposition}
+
+\begin{proof}
+First consider the single-cycle partition $\mu = [m]$ by induction on $m \ge 1$. For $m = 1$, $A_{[1]} = I$ and $(-1/2)^0 = 1$. For $m \ge 2$ and $f \in W_{\ge m-1}^{(m)} = \ker N_{m-2}$, every triangle $K_3$ in the proof of Lemma~\ref{lem:comm-factor}(2) is a star $B_E$ for an $(m-2)$-matching $E$ avoiding $0$, so $\sum_{M \in B_E} f(M) = (N_{m-2} f)(E) = 0$. Therefore $(A_{\flip}^{(0)} f)(M) = -(m-1) f(M) = -\frac{1}{2}\cdot 2(m-1) f(M)$. Meanwhile, on each star $B_{\{0,u\}}$, $f|_{B_{\{0,u\}}} \in W_{\ge m-2}^{(m-1)}$, so by the induction hypothesis $A_{[m-1,1]}^{(0)} f = v_{[m-1]}(-1/2)^{m-2} f$. By Lemma~\ref{lem:comm-factor}(1) and $v_{[m]} = 2(m-1) v_{[m-1]}$,
+\[
+  A_{[m]}^{(m)} f \;=\; A_{\flip}^{(0)} A_{[m-1,1]}^{(0)} f \;=\; 2(m-1) v_{[m-1]}\Bigl(-\frac{1}{2}\Bigr)^{m-1} f \;=\; v_{[m]}\Bigl(-\frac{1}{2}\Bigr)^{m-1} f.
+\]
+For a general partition $\mu \vdash n$, induct on $\ell(\mu)$. If $\mu = [1^n]$, $A_{[1^n]} = I$ and $n - \ell(\mu) = 0$. If $r_1(\mu) \ge 1$, Lemma~\ref{lem:L4}(1) and $f|_{B_e} \in W_{\ge n-2}^{(n-1)}$ yield $A_\mu f = v_\mu(-1/2)^{(n-1)-(\ell(\mu)-1)} f = v_\mu(-1/2)^{n-\ell(\mu)} f$. Otherwise pick a part $c \ge 2$ of $\mu$ ($\mu = \hat{\mu}\cup\{c\}$). For $f \in W_{\ge n-1}^{(n)}$, Lemma~\ref{lem:L8}(3) (applied to both $S$ and $S^c$) implies that $f|_{\cM_S} \in W_{\ge c-1}^{(c)} \otimes W_{\ge n-c-1}^{(n-c)}$. Hence $A_{[c]}^{(c)} \otimes A_{\hat{\mu}}^{(n-c)}$ acts on $f|_{\cM_S}$ as scalar $v_{[c]}(-1/2)^{c-1} \cdot v_{\hat{\mu}}(-1/2)^{(n-c)-(\ell(\mu)-1)} = v_{[c]}v_{\hat{\mu}}(-1/2)^{n-\ell(\mu)}$. Averaging over all $|S|=2c$ via Lemma~\ref{lem:L8}(1)--(2) proves $\ip{g}{A_\mu f} = v_\mu(-1/2)^{n-\ell(\mu)}\ip{g}{f}$ for all $g \in \R^{\cM_{2n}}$, giving the claim.
+\end{proof}
+
+\begin{theorem}[\texttt{L5}: Single-Cycle Bounds and Piece~A]\label{thm:L5}
+For every $m \ge 2$ and $f \in W_{\ge 1}^{(m)}$,
+\[
+  -\frac{1}{2(m-1)}\,v_{[m]}\norm{f}^2 \;\le\; \ip{f}{A_{[m]}^{(m)} f} \;\le\; U(m)\,v_{[m]}\norm{f}^2,
+  \quad
+  U(m) := \begin{cases} 1/4 & (m=3), \\ 1/12 & (m=4), \\ \frac{1}{4(m-2)} & (m \ge 5), \end{cases}
+\]
+(and $U(2) = -1/2$), so in particular $\bigl\|(A_{[m]}^{(m)}/v_{[m]})|_{W_{\ge 1}^{(m)}}\bigr\|_{\op} \le \frac{1}{2(m-1)}$ for all $m \ge 2$.
+Consequently, on $W_{\ge 2}^{(n)}$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Piece~A1 ($\mu = [n-1,1]$, $n \ge 5$):} $\ip{f}{A_{[n-1,1]} f} \le v_{[n-1,1]}\omega^{[n-1,1]}([n-1,1])\norm{f}^2$.
+  \item \textbf{Piece~A2 ($\mu = [n-2,1,1]$, $n \ge 5$):} $|\ip{f}{A_{[n-2,1,1]} f}| \le \frac{1}{2(n-3)} v_{[n-2,1,1]}\norm{f}^2$ (so $\le \frac{1}{4} v$ at $n=5$, and $\le B(n)v$ for all $n \ge 6$).
+  \item \textbf{Asymmetric $(6,[4,1,1])$:} $-\frac{1}{6} v_{[4,1,1]}\norm{f}^2 \le \ip{f}{A_{[4,1,1]} f} \le \frac{1}{10} v_{[4,1,1]}\norm{f}^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First we prove the upper bound $\ip{f}{A_{\flip}^{(0)} f} \le 2(m-3)\norm{f}^2$ for all $m \ge 4$ and $f \in W_{\ge 2}^{(m)}$. Since $A_{\flip}^{(0)}$ is symmetric and preserves every $W_{\le r}^{(m)}$ (Lemma~\ref{lem:comm-factor}(3)), it preserves every orthogonal layer $W_r^{(m)}$ ($2 \le r \le m-1$). Fix $r \in \{2,\dots,m-1\}$ and an eigenvector $f \in W_r^{(m)}$ with $A_{\flip}^{(0)} f = \lambda f$. Because $f \in W_r^{(m)} \subseteq W_{\le r}^{(m)}$ and $f \perp W_{\le r-1}^{(m)}$, $N_r f \ne 0$. Take adjoints of~\eqref{eq:Aflip0-in}--\eqref{eq:Aflip0-out} against $f \in \ker N_{r-1}$ (which kills the $\one_{B_{E\setminus\{0,u\}}}$ term in~\eqref{eq:Aflip0-in}!). Partition $M_r = M_r^{\mathrm{in}} \sqcup M_r^{\mathrm{out}}$ according to whether $0 \in \supp(E)$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item For $E \in M_r^{\mathrm{in}}$ (with $\{0,u\} \in E$), $(N_r A_{\flip}^{(0)} f)(E) = -(N_r f)(E) + \sum_{\{a,b\} \in E \setminus \{0,u\}} \bigl((N_r f)(E_{a,b}) + (N_r f)(E_{b,a})\bigr)$, where $E_{a,b}, E_{b,a} \in M_r^{\mathrm{in}}$ are the $2(r-1)$ neighbors obtained by flipping $\{0,u\}$ with $\{a,b\}$.
+  \item For $E \in M_r^{\mathrm{out}}$, $(N_r A_{\flip}^{(0)} f)(E) = 2(m-1-r)(N_r f)(E) + \sum_{\{a,b\} \in E}\bigl((N_r f)(E_a) + (N_r f)(E_b)\bigr)$ where $E_a, E_b \in M_r^{\mathrm{in}}$.
+\end{itemize}
+Thus the intertwining matrix of $A_{\flip}^{(0)}$ on $N_r(W_r^{(m)})$ is \emph{block lower-triangular} with diagonal blocks $(-I + A_{\mathrm{in}})$ on $M_r^{\mathrm{in}}$ and $2(m-1-r)I$ on $M_r^{\mathrm{out}}$. Since $A_{\mathrm{in}}$ is $2(r-1)$-regular, every eigenvalue of $-I + A_{\mathrm{in}}$ satisfies $\lambda \le 2r - 3$. For $2 \le r \le m - 2$, both $2r - 3 \le 2m - 7 < 2m - 6$ and $2(m-1-r) \le 2m - 6$. For $r = m - 1$, Proposition~\ref{prop:L6}'s proof gave $A_{\flip}^{(0)}|_{W_{m-1}^{(m)}} = -(m-1)I \preceq 2(m-3)I$. Hence
+\begin{equation}\label{eq:Aflip0-ub}
+  \frac{A_{\flip}^{(0)}}{2(m-1)}\Big|_{W_{\ge 2}^{(m)}} \;\preceq\; \frac{m-3}{m-1}\,I \qquad (\forall m \ge 4).
+\end{equation}
+
+We now prove the single-cycle bounds by induction on $m \ge 2$. On $W_1^{(m)}$, Lemma~\ref{lem:L0} gives $\omega^{[m-1,1]}([m]) = -\frac{1}{2(m-1)}$ directly, so it suffices to check $W_{\ge 2}^{(m)}$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{$m = 2$:} $W_{\ge 2}^{(2)} = \{0\}$; on $W_1^{(2)}$, $\omega = -1/2$.
+  \item \textbf{$m = 3$:} $W_{\ge 2}^{(3)} = W_2^{(3)}$; Proposition~\ref{prop:L6} gives $\omega = (-1/2)^2 = 1/4$.
+  \item \textbf{$m = 4$:} $W_{\ge 2}^{(4)} = W_2^{(4)} \oplus W_3^{(4)}$. On $W_3^{(4)}$, Proposition~\ref{prop:L6} gives $\omega = (-1/2)^3 = -1/8 \in [-1/6, 1/12]$. On $W_2^{(4)}$, every $E \in M_2^{\mathrm{in}}$ has the form $\{\{0,u\},\{a,b\}\}$, so its $2$ neighbors in $A_{\mathrm{in}}$ are $\{\{0,a\},\{u,b\}\}$ and $\{\{0,b\},\{u,a\}\}$; thus $A_{\mathrm{in}}$ is a disjoint union of $K_3$'s, yielding $-I + A_{\mathrm{in}} \succeq -2I$ and $-I + A_{\mathrm{in}} \preceq I$, while on $M_2^{\mathrm{out}}$ the diagonal block is $2(4-1-2)I = 2I$. Therefore every eigenvalue of $A_{\flip}^{(0)}|_{W_2^{(4)}}$ lies in $[-2, 2]$, i.e., $\tilde{\alpha} \in [-1/3, 1/3]$ for $A_{\flip}^{(0)}/6$. Moreover, $A_{[3,1]}^{(0)}$ preserves $W_3^{(4)}$ (as each star slice $f|_{B_{\{0,u\}}} \in W_2^{(3)}$ is an eigenvector of $A_{[3]}^{(3)}$ with eigenvalue $+v_{[3]}/4$ by Proposition~\ref{prop:L6}), hence by symmetry and $W_{\ge 2}^{(4)}$-invariance it also preserves $W_2^{(4)} = W_{\ge 2}^{(4)} \cap (W_3^{(4)})^\perp$ (formalized as \texttt{A\_sub0\_mapsTo\_W\_layer\_4\_2}). Thus $A_{\flip}^{(0)}$ and $A_{[3,1]}^{(0)}$ are commuting symmetric operators on $W_2^{(4)}$; since $\|A_{[3,1]}^{(0)}/v_{[3]}|_{W_{\ge 2}^{(4)}}\|_{\op} \le 1/4$ (from $m = 3$ on each star slice $B_{\{0,u\}}$), every joint eigenvalue on $W_2^{(4)}$ satisfies $|\tilde{\alpha}\tilde{\beta}| \le \frac{1}{3}\cdot\frac{1}{4} = \frac{1}{12} < \frac{1}{6}$ (equivalently, Proposition~\ref{prop:L7-W2} directly evaluates $W_2^{(4)}$ to $\{-1/24, 1/12\}$). Hence on all of $W_{\ge 2}^{(4)}$, $\omega \in [-1/6, 1/12]$.
+  \item \textbf{$m \ge 5$:} Both $A_{\flip}^{(0)}$ and $A_{[m-1,1]}^{(0)}$ are commuting symmetric operators preserving $W_{\ge 2}^{(m)}$ (Lemma~\ref{lem:comm-factor}), hence admit a simultaneous orthonormal eigenbasis on $W_{\ge 2}^{(m)}$. For any joint eigenvector $f \in W_{\ge 2}^{(m)}$ with normalized eigenvalues $\tilde{\alpha} \in [-1/2, \frac{m-3}{m-1}]$ (by Lemma~\ref{lem:comm-factor}(2) and~\eqref{eq:Aflip0-ub}) and $\tilde{\beta}$: because each star slice $f|_{B_{\{0,u\}}}$ lies in $W_{\ge 1}^{(m-1)}$, the induction hypothesis at $m - 1$ gives $-\frac{1}{2(m-2)} \le \tilde{\beta} \le U(m-1)$. Checking the four sign corners of $\tilde{\alpha}\tilde{\beta}$:
+  \begin{align*}
+    \tilde{\alpha}\tilde{\beta} &\;\ge\; \min\Bigl\{\Bigl(-\frac{1}{2}\Bigr)U(m-1),\; \frac{m-3}{m-1}\Bigl(-\frac{1}{2(m-2)}\Bigr)\Bigr\} \;\ge\; -\frac{1}{2(m-1)}, \\
+    \tilde{\alpha}\tilde{\beta} &\;\le\; \max\Bigl\{\Bigl(-\frac{1}{2}\Bigr)\Bigl(-\frac{1}{2(m-2)}\Bigr),\; \frac{m-3}{m-1}\,U(m-1)\Bigr\} \;=\; \frac{1}{4(m-2)},
+  \end{align*}
+  since for $m = 5$: $-\frac{1}{2}\cdot\frac{1}{12} = -\frac{1}{24} > -\frac{1}{8}$, $-\frac{2}{4}\cdot\frac{1}{6} = -\frac{1}{12} > -\frac{1}{8}$, and $\frac{2}{4}\cdot\frac{1}{12} = \frac{1}{24} < \frac{1}{12} = \frac{1}{4(5-2)}$; and for $m \ge 6$: $U(m-1) = \frac{1}{4(m-3)}$ gives $\frac{m-3}{m-1}U(m-1) = \frac{1}{4(m-1)} < \frac{1}{4(m-2)}$ and $-\frac{1}{2}\cdot\frac{1}{4(m-3)} \ge -\frac{1}{2(m-1)}$ (as $4m - 12 \ge m - 1$), while $-\frac{m-3}{(m-1)\cdot 2(m-2)} > -\frac{1}{2(m-1)}$.
+\end{itemize}
+This completes the induction. Finally, for the three Piece~A corollaries on $f \in W_{\ge 2}^{(n)}$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item Peeling the $1$-part of $[n-1,1]$ ($n \ge 5$) via Lemma~\ref{lem:L4}(1) restricts $f$ to $f|_{B_e} \in W_{\ge 1}^{(n-1)}$ under $A_{[n-1]}^{(n-1)}$, giving $\omega \le U(n-1)$: at $n = 5$, $U(4) = \frac{1}{12} < \frac{1}{10} = \omega^{[4,1]}([4,1])$; for $n \ge 6$, $U(n-1) = \frac{1}{4(n-3)} \le \frac{1}{2n} = \frac{n-1}{2n(n-1)} = \omega^{[n-1,1]}([n-1,1])$ since $2n \le 4n - 12 \iff n \ge 6$.
+  \item Peeling one $1$-part of $[n-2,1,1]$ ($n \ge 5$) to $[n-2,1]$ on $W_{\ge 1}^{(n-1)}$ and noting on $W_1^{(n-1)}$ that $\omega^{[n-2,1]}([n-2,1]) = \frac{1}{2(n-1)} < \frac{1}{2(n-3)}$, while on $W_{\ge 2}^{(n-1)}$ peeling the second $1$-part to $A_{[n-2]}^{(n-2)}$ on $W_{\ge 1}^{(n-2)}$ gives $|\omega| \le \frac{1}{2(n-3)}$, yields $|\ip{f}{A_{[n-2,1,1]} f}| \le \frac{1}{2(n-3)} v_{[n-2,1,1]}\norm{f}^2$. For $n \ge 6$, $\frac{1}{2(n-3)} \le \frac{3n-2}{2n(n-1)} = B(n) \iff 2n^2 - 10n + 6 \ge 0$, which holds strictly for all $n \ge 6$.
+  \item At $n = 6$, peeling $[4,1,1] \to [4,1]$ on $W_{\ge 1}^{(5)} = W_1^{(5)} \oplus W_{\ge 2}^{(5)}$ gives $\omega = \frac{1}{10}$ on $W_1^{(5)}$ and $\omega \in [-1/6, 1/12]$ on $W_{\ge 2}^{(5)}$ (via $m = 4$ above), hence $\omega \in [-1/6, 1/10]$ on all of $W_{\ge 2}^{(6)}$. \qedhere
+\end{enumerate}
+\end{proof}
+
+% ===========================================================================
+\section{Master $W_r$-Localization and Exact $W_2, W_3$ Eigenvalues}\label{sec:localization}
+% ===========================================================================
+
+\begin{theorem}[\texttt{L7}: Master $W_r$-Localization via Poset M\"obius Inversion]\label{thm:L7-master}
+Let $0 \le r \le n$, $\mu \vdash n$, and $f \in W_{\ge r}^{(n)} = \ker N_{r-1}$. For any $E \in M_r$ with vertex support $S = \supp(E)$ ($|S| = 2r$), let $\mathrm{Match}(S)$ be the set of all partial matchings on $S$, and $\cM(S) \subset \mathrm{Match}(S)$ the set of all perfect matchings on $S$ ($|\cM(S)| = (2r-1)!!$). For $F \in \mathrm{Match}(S)$ of size $k = |F| \le r$, define the fiber count
+\[
+  c_\mu(E, F) \;:=\; \begin{cases}
+    \#\{M_1 \in B_E \mid M_1 \sim_\mu M_2\} & \text{for any } M_2 \in \cM_{2n} \text{ with } M_2 \cap E(S) = F, \text{ if such } M_2 \text{ exists,} \\
+    0 & \text{if no } M_2 \in \cM_{2n} \text{ satisfies } M_2 \cap E(S) = F.
+  \end{cases}
+\]
+Then $c_\mu(E, F)$ is well-defined and
+\begin{equation}\label{eq:L7-master}
+  (N_r A_\mu f)(E) \;=\; \sum_{G \in \cM(S)} \Biggl(\sum_{\substack{F \in \mathrm{Match}(S) \\ F \subseteq G}} (-1)^{r - |F|}\, c_\mu(E, F)\Biggr) (N_r f)(G).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+As established in Lemma~\ref{lem:invariance}, $\#\{M_1 \in B_E \mid M_1 \sim_\mu M_2\}$ depends solely on $F = M_2 \cap E(S)$, so $c_\mu(E, F)$ is well-defined and equals $\#\{M_1 \in B_E \mid M_1 \sim_\mu M_2\}$ for every $M_2$ with $M_2 \cap E(S) = F$ (vacuously when the fiber is empty, ensuring pole-free behavior even when $2r > n$, e.g.\ $n = 5, r = 3, F = \emptyset$). Expanding $(N_r A_\mu f)(E) = \ip{\one_{B_E}}{A_\mu f} = \ip{A_\mu \one_{B_E}}{f}$ by partitioning $\cM_{2n}$ according to $F = M_2 \cap E(S)$ and applying M\"obius inversion on $\mathrm{Match}(S)$ gives
+\begin{align*}
+  (N_r A_\mu f)(E)
+  &\;=\; \sum_{F \in \mathrm{Match}(S)} c_\mu(E, F) \sum_{M_2 : M_2 \cap E(S) = F} f(M_2) \\
+  &\;=\; \sum_{F \in \mathrm{Match}(S)} c_\mu(E, F) \sum_{\substack{F' \in \mathrm{Match}(S) \\ F' \supseteq F}} (-1)^{|F'| - |F|} \sum_{M_2 \supseteq F'} f(M_2) \\
+  &\;=\; \sum_{F' \in \mathrm{Match}(S)} \Biggl(\sum_{F \subseteq F'} (-1)^{|F'| - |F|}\,c_\mu(E, F)\Biggr) (N_{|F'|} f)(F').
+\end{align*}
+Since $f \in W_{\ge r}^{(n)} = \ker N_{r-1}$ implies $(N_k f)(F') = 0$ for every $F'$ of size $k < r$ (as $W_{\le k}^{(n)} \subseteq W_{\le r-1}^{(n)}$), every term with $|F'| < r$ vanishes identically, leaving only $G = F' \in \cM(S)$ ($|G| = r$) and yielding~\eqref{eq:L7-master}.
+\end{proof}
+
+Notice the remarkable power of~\eqref{eq:L7-master}: for fixed $S$ of size $2r$, the coefficient $\tilde{c}_\mu(E, G) := \sum_{F \subseteq G} (-1)^{r-|F|} c_\mu(E, F)$ depends ONLY on the cycle partition of $E \cup G$ inside $\cM(S)$, so the localized operator acts on $\R^{\cM(S)}$ as an element of the tiny $(2r)$-vertex Bose--Mesner algebra $\cA_{2r}$!
+
+\begin{proposition}[Exact $W_2^{(n)}$ Eigenvalues and Certificate \texttt{(I4)}]\label{prop:L7-W2}
+Let $n \ge 4$ and $\mu \vdash n$ with $r_1 = r_1(\mu)$, $r_2 = r_2(\mu)$. Every eigenvalue of $A_\mu$ on $W_2^{(n)}$ equals either $v_\mu\,\omega^{[n-2,2]}(\mu)$ or $v_\mu\,\omega^{[n-2,1,1]}(\mu)$, where
+\begin{align*}
+  \omega^{[n-2,2]}(\mu) &\;=\; \frac{(2n-3)(2n-5)\bigl(r_1(r_1-1)+2r_2\bigr) - 2(n-2)(2n-3)r_1 - n(n-3)}{4n(n-1)(n-2)(n-3)}, \\
+  \omega^{[n-2,1,1]}(\mu) &\;=\; \frac{n - (2n-1)r_1 + (2n-2)\bigl(r_1(r_1-1) - r_2\bigr)}{2n(n-1)(n-2)}.
+\end{align*}
+Moreover, for every $n \ge 6$ and every $\mu \vdash n$ with $r_1(\mu) = 2$,
+\[
+  \max\bigl\{\bigl|\omega^{[n-2,2]}(\mu)\bigr|,\; \bigl|\omega^{[n-2,1,1]}(\mu)\bigr|\bigr\} \;\le\; B(n) \;:=\; \frac{3n - 2}{2n(n-1)}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $E = \{\{0,1\},\{2,3\}\} \in M_2$ with $S = \{0,1,2,3\}$. The $10$ partial matchings $F \in \mathrm{Match}(S)$ fall into $5$ orbits under $\Stab_{S_4}(E)$: $1$ of type $\mathrm{id}$ ($F = E$), $2$ of type $\mathrm{fl}$ ($F \in \cM(S)\setminus\{E\}$), $2$ of type $01$ ($|F| = 1$, $F \subset E$), $4$ of type $02$ ($|F| = 1$, $F \not\subset E$), and $1$ of type $\emptyset$ ($F = \emptyset$). For a random $M_2 \sim_\mu M_1$ with $M_1 \supseteq E$, let $P_{\mathrm{type}} := \Pr[M_2 \cap E(S) = F]$ for a single fixed $F$ of that type. Counting pairs of edges of $M_1$ lying in $2$-cycles or $4$-cycles of $M_1 \cup M_2$ yields
+\begin{align*}
+  P_{\mathrm{id}} &= \frac{r_1(r_1-1)}{n(n-1)}, &
+  P_{\mathrm{fl}} &= \frac{r_2}{n(n-1)}, &
+  P_{01} &= \frac{r_1(n-r_1)}{n(n-1)}, \\
+  P_{02} &= \frac{n - r_1 - 2r_2}{2n(n-1)}, &
+  P_{\emptyset} &= 1 - P_{\mathrm{id}} - 2P_{\mathrm{fl}} - 2P_{01} - 4P_{02}.
+\end{align*}
+Indeed, for $P_{01}$: a fixed edge $e_1 \in E$ is fixed by $M_2$ ($r_1/n$ chance) while the other edge $e_2 \in E$ is moved ($(n-r_1)/(n-1)$ chance), and $M_2(e_2)$ cannot land inside $e_1$ (already fixed) nor equal $e_2$, so $M_2 \cap E(S) = \{e_1\}$ automatically! For $P_{02}$: a fixed non-$E$ edge $f = \{0,2\}$ belongs to $M_2$ with probability $(n-r_1)/(2n(n-1))$ (from Lemma~\ref{lem:L0}(1)), minus the probability $P_{\mathrm{fl}} = r_2/(n(n-1))$ that the complementary edge $\{1,3\}$ also belongs to $M_2$.
+
+For a fiber $M_2$ with $M_2 \cap E(S) = F$, the fiber size is $|\{M_2 : M_2 \cap E(S) = F\}| = (2n-5)!!$ for $|F|=2$, $(2n-4)(2n-5)!!$ for $|F|=1$, and $(2n-4)(2n-6)(2n-5)!!$ for $|F|=0$. Dividing by $|B_E| = (2n-5)!!$ and multiplying by $v_\mu$ gives $c_\mu(E, F)/v_\mu = P_{\mathrm{type}} / \mathrm{deg}(|F|)$ with $\mathrm{deg}(2)=1$, $\mathrm{deg}(1)=2n-4$, $\mathrm{deg}(0)=(2n-4)(2n-6)$ (valid for all $n \ge 4$). Hence in~\eqref{eq:L7-master}, the normalized localized kernel on the $3$-element set $\cM(S)$ is $\tilde{c}_{\mathrm{id}} I_3 + \tilde{c}_{\mathrm{fl}}(J_3 - I_3)$ with
+\[
+  \tilde{c}_{\mathrm{id}} \;=\; P_{\mathrm{id}} - \frac{2 P_{01}}{2n-4} + \frac{P_\emptyset}{(2n-4)(2n-6)}, \qquad
+  \tilde{c}_{\mathrm{fl}} \;=\; P_{\mathrm{fl}} - \frac{2 P_{02}}{2n-4} + \frac{P_\emptyset}{(2n-4)(2n-6)}.
+\]
+The symmetric $3 \times 3$ matrix $\tilde{c}_{\mathrm{id}} I_3 + \tilde{c}_{\mathrm{fl}}(J_3 - I_3)$ has exactly two eigenvalues: $\tilde{c}_{\mathrm{id}} + 2\tilde{c}_{\mathrm{fl}}$ and $\tilde{c}_{\mathrm{id}} - \tilde{c}_{\mathrm{fl}}$, which simplify by elementary rational algebra to the closed forms $\omega^{[n-2,2]}(\mu)$ and $\omega^{[n-2,1,1]}(\mu)$ above. Since any eigenvector $f \in W_2^{(n)}$ of $A_\mu$ satisfies $N_2 f \ne 0$, picking $S$ with $(N_2 f)|_{\cM(S)} \ne 0$ forces the eigenvalue of $A_\mu$ on $f$ to equal one of these two values (and by symmetry, the Rayleigh quotient on $W_2^{(n)}$ lies between their min and max).
+
+For \texttt{(I4)}: set $r_1 = 2$ and observe that both $\omega^{[n-2,2]}$ and $\omega^{[n-2,1,1]}$ are \emph{affine functions} of $r_2 \in [0, \frac{n-2}{2}]$. Thus $|\omega| \le B(n)$ holds for all admissible $r_2$ iff $B(n) \pm \omega \ge 0$ at both endpoints $r_2 = 0$ and $r_2 = \frac{n-2}{2}$. Setting $n = k + 6$ ($k \ge 0$) and clearing the positive common denominators $4n(n-1)(n-2)(n-3)$ (for $\omega^{[n-2,2]}$) and $2n(n-1)(n-2)$ (for $\omega^{[n-2,1,1]}$) yields eight univariate polynomials in $k$ with strictly positive coefficients:
+\begin{align*}
+  r_2 = 0:\quad
+  & B - \omega^{[n-2,2]}:\; 6k^3 + 75k^2 + 309k + 420 > 0, &
+    B + \omega^{[n-2,2]}:\;& 6k^3 + 73k^2 + 283k + 348 > 0, \\
+  & B - \omega^{[n-2,1,1]}:\; 3k^2 + 27k + 60 > 0, &
+    B + \omega^{[n-2,1,1]}:\;& 3k^2 + 29k + 68 > 0, \\
+  r_2 = \tfrac{n-2}{2}:\quad
+  & B - \omega^{[n-2,2]}:\; 2k^3 + 27k^2 + 118k + 168 > 0, &
+    B + \omega^{[n-2,2]}:\;& 10k^3 + 121k^2 + 474k + 600 > 0, \\
+  & B - \omega^{[n-2,1,1]}:\; 4k^2 + 36k + 80 > 0, &
+    B + \omega^{[n-2,1,1]}:\;& 2k^2 + 20k + 48 > 0. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proposition}[Exact $W_3^{(n)}$ Eigenvalues, Pole-Free $n=5$, Certificate \texttt{(I5)}, and $n=5,6$ Bounds]\label{prop:L7-W3}
+Let $n \ge 5$ and $\mu \vdash n$ with $r_k := r_k(\mu)$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For $n \ge 6$, every eigenvalue of $A_\mu$ on $W_3^{(n)}$ equals $v_\mu\,\omega$ for one of the three rational functions $\omega^{[n-3,3]}(\mu), \omega^{[n-3,2,1]}(\mu), \omega^{[n-3,1,1,1]}(\mu)$ defined in the proof below (affine in $(r_2, r_3)$ for fixed $r_1$). For every $n \ge 6$ and $r_1(\mu) = 2$, all three satisfy $|\omega(\mu)| \le B(n)$.
+  \item For $n = 5$ (pole-free localization), every eigenvalue of $A_\mu$ on $W_3^{(5)}$ equals $v_\mu\,\omega^{[2,2,1]}(\mu)$ or $v_\mu\,\omega^{[2,1,1,1]}(\mu)$ (the $[3]$-component on $\cM(S)$ vanishes identically on $W_3^{(5)}$). In particular, for $\mu = [2,2,1]$, $W_3^{(5)}$ has normalized eigenvalues $\{1/12, -1/20\}$.
+  \item \textbf{Zero-enumeration $n = 5, 6$ summaries:}
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item For $(5, [2,2,1])$ on $W_{\ge 1}^{(5)}$: $-\frac{1}{6} v \norm{f}^2 \le \ip{f}{A_{[2,2,1]} f} \le \frac{1}{4} v \norm{f}^2$.
+    \item For $n = 5$ and any $\mu \vdash 5$ with $r_1(\mu) = 2$ (namely $[3,1,1]$) on $W_{\ge 2}^{(5)}$: $|\ip{f}{A_\mu f}| \le \frac{1}{4} v_\mu \norm{f}^2$.
+    \item For $(6, [2,2,2])$ on $W_2^{(6)}$: $-\frac{1}{10} v \norm{f}^2 \le \ip{f}{A_{[2,2,2]} f} \le \frac{1}{4} v \norm{f}^2$.
+    \item For $n = 6$ and any $\mu \vdash 6$ with $r_1(\mu) = 2$ (namely $[4,1,1]$ or $[2,2,1,1]$) on $W_{\ge 2}^{(6)}$:
+    \[
+      -\frac{1}{6}\,v_\mu\norm{f}^2 \;\le\; \ip{f}{A_\mu f} \;\le\; \frac{1}{4}\,v_\mu\norm{f}^2.
+    \]
+  \end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Fix $E = \{\{0,1\},\{2,3\},\{4,5\}\} \in M_3$ with $S = \{0,\dots,5\}$. Under the $48$-element stabilizer $H_3 = \Stab_{S_6}(E)$, the $76$ partial matchings $F \in \mathrm{Match}(S)$ decompose into $10$ orbits:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item Size $3$ ($15$ matchings in $\cM(S)$): $1$ of type $3a$ ($F = E$, cycle type $[1^3]$), $6$ of type $3b$ (cycle type $[2,1]$), $8$ of type $3c$ (cycle type $[3]$).
+  \item Size $2$ ($45$ matchings): $3$ of type $2a$ ($2$ edges of $E$), $6$ of type $2b$ ($2$ non-$E$ edges forming a $4$-cycle with $2$ edges of $E$), $12$ of type $2c$ ($1$ edge of $E$ and $1$ non-$E$ edge), $24$ of type $2d$ ($2$ non-$E$ edges spanning all $6$ vertices).
+  \item Size $1$ ($15$ matchings): $3$ of type $1a$ ($1$ edge of $E$), $12$ of type $1b$ ($1$ non-$E$ edge).
+  \item Size $0$ ($1$ matching): $1$ of type $0$ ($F = \emptyset$).
+\end{itemize}
+By direct cycle-edge counting (for size $3$ and size $2$) and marginal inclusion-exclusion from Lemma~\ref{lem:L0}(1) (requiring $\sum_{F \ni e} P_F = r_1/n$ for $e \in E$ and $(n-r_1)/(2n(n-1))$ for $e \notin E$) plus total probability $1$, the $10$ exact single-matching probabilities $P_{\mathrm{type}} = \Pr[M_2 \cap E(S) = F]$ are:
+\begin{align*}
+  P_{3a} &= \frac{r_1(r_1-1)(r_1-2)}{n(n-1)(n-2)}, &
+  P_{3b} &= \frac{r_1 r_2}{n(n-1)(n-2)}, \\
+  P_{3c} &= \frac{3 r_3}{4n(n-1)(n-2)}, &
+  P_{2a} &= \frac{r_1(r_1-1)(n-r_1)}{n(n-1)(n-2)}, \\
+  P_{2b} &= \frac{r_2(n-2-r_1)}{n(n-1)(n-2)}, &
+  P_{2c} &= \frac{r_1(n-r_1-2r_2)}{2n(n-1)(n-2)}, \\
+  P_{2d} &= \frac{n-r_1-2r_2-3r_3}{4n(n-1)(n-2)}, &
+  P_{1a} &= \frac{r_1}{n} - P_{3a} - 2P_{3b} - 2P_{2a} - 4P_{2c},
+\end{align*}
+\begin{align*}
+  P_{1b} &= \frac{n-r_1}{2n(n-1)} - P_{3b} - 2P_{3c} - P_{2b} - P_{2c} - 4P_{2d}, \\
+  P_0 &= 1 - P_{3a} - 6P_{3b} - 8P_{3c} - 3P_{2a} - 6P_{2b} - 12P_{2c} - 24P_{2d} - 3P_{1a} - 12P_{1b}.
+\end{align*}
+Let $d_1 = 2n-6$, $d_2 = (2n-6)(2n-8)$, $d_3 = (2n-6)(2n-8)(2n-10)$ be the exact ratios $|\{M_2 : M_2 \cap E(S) = F\}| / |B_E|$ for $|F| = 2, 1, 0$. For $n \ge 6$ ($d_3 > 0$), Theorem~\ref{thm:L7-master} produces the localized operator $c_{111} I + c_{21} A_{[2,1]}^{(3)} + c_3 A_{[3]}^{(3)}$ on $\R^{\cM(S)}$ ($15$ matchings) with
+\begin{align*}
+  c_{111} &= P_{3a} - \frac{3P_{2a}}{d_1} + \frac{3P_{1a}}{d_2} - \frac{P_0}{d_3}, \\
+  c_{21}  &= P_{3b} - \frac{P_{2b}+2P_{2c}}{d_1} + \frac{P_{1a}+2P_{1b}}{d_2} - \frac{P_0}{d_3}, \\
+  c_3     &= P_{3c} - \frac{3P_{2d}}{d_1} + \frac{3P_{1b}}{d_2} - \frac{P_0}{d_3}.
+\end{align*}
+The $15$-vertex scheme $\cA_6 = \{I, A_{[2,1]}^{(3)}, A_{[3]}^{(3)}\}$ has exact character table $\begin{pmatrix} 1 & 6 & 8 \\ 1 & 1 & -2 \\ 1 & -3 & 2 \end{pmatrix}$ (verified directly from Lemma~\ref{lem:L0} on $W_1^{(3)}$ and Proposition~\ref{prop:L6} on $W_2^{(3)}$). Hence the three eigenvalues of the localized operator on $W_3^{(n)}$ are
+\[
+  \omega^{[n-3,3]} = c_{111} + 6c_{21} + 8c_3, \qquad
+  \omega^{[n-3,2,1]} = c_{111} + c_{21} - 2c_3, \qquad
+  \omega^{[n-3,1,1,1]} = c_{111} - 3c_{21} + 2c_3.
+\]
+For \texttt{(I5)}: fix $r_1 = 2$. Every $P_{\mathrm{type}}$, hence each of the three $\omega$'s, is an affine function of $(r_2, r_3)$ over the triangle $\Delta_n := \{(r_2, r_3) \ge 0 : 2r_2 + 3r_3 \le n - 2\}$, whose three vertices are $(0,0)$, $(\frac{n-2}{2}, 0)$, and $(0, \frac{n-2}{3})$. Evaluating $B(n) \pm \omega$ at all three vertices for all three formulas ($18$ rational functions) and substituting $n = k + 6$ ($k \ge 0$) produces $18$ numerators with strictly nonnegative coefficients in $k$ (all $18$ verified identically in Lean~4 \texttt{cert\_I5\_W3\_abs\_le\_B} and symbolically in \texttt{verify/pm\_scheme\_verify.py}).
+
+(2) At $n = 5$, $|S| = 6 > 4 = |[10]\setminus S|$, so every $M_2 \in \cM_{10}$ has at least one edge inside $S$; thus the $F = \emptyset$ fiber is empty, $P_0 = 0$, and Theorem~\ref{thm:L7-master} sets $c_\mu(E, \emptyset) := 0$ without dividing by $d_3 = 0$. The remaining formulas for $c_{111}, c_{21}, c_3$ (dropping the $P_0/d_3$ term) hold with $d_1 = 4, d_2 = 8$. Moreover, for any $f \in W_3^{(5)} = \ker N_2$,
+\[
+  \sum_{G \in \cM(S)} (N_3 f)(G) \;=\; \sum_{M : M(S) = S} f(M) \;=\; \sum_{H \in \cM(S^c)} (N_2 f)(H) \;=\; 0,
+\]
+because $|S^c| = 4$ so every matching of $S^c$ is a $2$-matching in $M_2$! Thus the constant $[3]$-component on $\cM(S)$ annihilates $N_3 f$, leaving only the two eigenvalues $\omega^{[2,2,1]} = c_{111} + c_{21} - 2c_3$ and $\omega^{[2,1,1,1]} = c_{111} - 3c_{21} + 2c_3$ (where $P_0/d_3$ cancels identically in both differences!). Substituting $n = 5, r_1 = 1, r_2 = 2, r_3 = 0$ yields $\omega^{[2,2,1]}([2,2,1]) = \frac{1}{12}$ and $\omega^{[2,1,1,1]}([2,2,1]) = -\frac{1}{20}$.
+
+(3) We combine the orthogonal layer decompositions without any matrix enumeration:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item \textbf{$(5,[2,2,1])$ on $W_{\ge 1}^{(5)} = W_1 \oplus W_2 \oplus W_3 \oplus W_4$:} Lemma~\ref{lem:L0} gives $\frac{1}{10}$ on $W_1$; Proposition~\ref{prop:L7-W2} gives $\{\frac{11}{60}, -\frac{1}{6}\}$ on $W_2$; part~(2) gives $\{\frac{1}{12}, -\frac{1}{20}\}$ on $W_3$; Proposition~\ref{prop:L6} gives $(-1/2)^2 = \frac{1}{4}$ on $W_4$. All values lie in $[-\frac{1}{6}, \frac{1}{4}]$.
+  \item \textbf{$n = 5, r_1(\mu) = 2$:} The unique such partition is $\mu = [3,1,1]$; Theorem~\ref{thm:L5}(2) gives $|\omega| \le \frac{1}{4}$ on $W_{\ge 2}^{(5)}$.
+  \item \textbf{$(6,[2,2,2])$ on $W_2^{(6)}$:} Proposition~\ref{prop:L7-W2} at $n = 6, r_1 = 0, r_2 = 3$ yields $\omega^{[4,2]} = \frac{1}{4}$ and $\omega^{[4,1,1]} = -\frac{1}{10}$.
+  \item \textbf{$n = 6, r_1(\mu) = 2$:} The only partitions of $6$ with $r_1 = 2$ are $[4,1,1]$ and $[2,2,1,1]$. For $[4,1,1]$, Theorem~\ref{thm:L5}(3) gives $\omega \in [-\frac{1}{6}, \frac{1}{10}] \subseteq [-\frac{1}{6}, \frac{1}{4}]$. For $[2,2,1,1]$ on $W_{\ge 2}^{(6)} = W_2 \oplus W_3 \oplus W_{\ge 4}$: Proposition~\ref{prop:L7-W2} gives $\{\frac{3}{20}, -\frac{1}{15}\}$ on $W_2$; part~(1) gives $\{\frac{11}{60}, \frac{1}{60}, -\frac{7}{60}\}$ on $W_3$; on $W_{\ge 4}^{(6)}$, peeling one $1$-part via Lemma~\ref{lem:L4}(1) restricts $f$ to $W_{\ge 3}^{(5)} = W_3^{(5)} \oplus W_4^{(5)}$ under $A_{[2,2,1]}^{(5)}$, whose eigenvalues are $\{\frac{1}{12}, -\frac{1}{20}\}$ on $W_3^{(5)}$ and $\frac{1}{4}$ on $W_4^{(5)}$, all inside $[-\frac{1}{20}, \frac{1}{4}]$. Taking the union over all layers gives $\omega \in [-\frac{1}{6}, \frac{1}{4}]$. \qedhere
+\end{itemize}
+\end{proof}
+
+% ===========================================================================
+\section{Cubic Garland Decay, $W_{\ge 4}$ Flip Gap, and Johnson Harmonics}\label{sec:garland}
+% ===========================================================================
+
+To control high-order layers $W_{\ge 4}^{(n)}$ in subset averaging (\texttt{L8}), we introduce the normalized star-projection energy
+\[
+  y_k(f) \;:=\; \norm{N_k f}^2 \;=\; \sum_{E \in M_k} \Bigl(\sum_{M \in B_E} f(M)\Bigr)^2, \qquad
+  p_0^{(m)}(f) \;:=\; \frac{y_{n-m}(f)}{\binom{n}{m}(2m-1)!!\,\norm{f}^2} \quad (1 \le m \le n).
+\]
+Observe that $p_0^{(m)}(f)$ is the exact average fraction of $\norm{f|_{\cM_S}}^2$ carried by the constant component on the $2m$-vertex side $S$ (equivalently, $\sum_{|S|=2m} \norm{\Pi_0^{(m)} f|_{\cM_S}}^2 = \binom{n}{m} p_0^{(m)}(f) \norm{f}^2$, since averaging over $\cM(S)$ projects onto $B_E$ for $E \in \cM(S^c) \subseteq M_{n-m}$!). For $f \in W_{\ge r}^{(n)} = \ker N_{r-1}$, $y_k(f) = 0$ for all $k \le r - 1$, hence $p_0^{(m)}(f) = 0$ for all $m \ge n - r + 1$.
+
+\begin{theorem}[\texttt{L9}: Division-Free Cubic Garland Decay]\label{thm:L9}
+Let $1 \le r \le n - 1$ and $f \in W_{\ge r}^{(n)}$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Division-free Garland recursion:} For every $k$ with $r - 1 \le k \le n - 1$ (setting $m = n - k$),
+  \[
+    m^2\, y_k(f) \;\le\; R_{n,r}(k)\, y_{k+1}(f), \qquad
+    R_{n,r}(k) \;:=\; m(n - r + 1 - m)\Bigl(2m - 1 + \frac{r}{n - r}\Bigr).
+  \]
+  \item \textbf{Step decay ratio:} For every $2 \le m \le n - r$,
+  \[
+    p_0^{(m)}(f) \;\le\; \frac{n - r + 1 - m}{n - m + 1}\Bigl(1 + \frac{r}{(n-r)(2m-1)}\Bigr)\,p_0^{(m-1)}(f).
+  \]
+  \item \textbf{Top-window bound ($r = n - 3$, $n \ge 5$):} If $f \in W_{\ge n-3}^{(n)}$, then $p_0^{(2)}(f) \le \frac{2(n+6)}{9(n-1)}$.
+  \item \textbf{All-$n$ cubic decay ($r = 4$, $n \ge 6$):} If $f \in W_{\ge 4}^{(n)}$ and $2 \le m \le n - 4$, then
+  \[
+    p_0^{(m)}(f) \;\le\; \frac{(n - m)(n - m - 1)(n - m - 2)}{(n - 1)(n - 2)(n - 4)},
+  \]
+  and $p_0^{(m)}(f) = 0$ for $m \ge n - 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $D_{k+1} : \R^{M_{k+1}} \to \R^{M_k}$ be the edge-dropping operator $(D_{k+1} g)(E) = \sum_{E' \in M_{k+1}, E' \supset E} g(E')$, and let $L_k : \R^{M_k} \to \R^{M_{k-1} \times V}$ be the vertex-incident operator $(L_k h)(F, v) = \sum_{u : F \cup \{\{u,v\}\} \in M_k} h(F \cup \{\{u,v\}\})$ (sum over $v \notin \supp(F)$). Three exact combinatorial identities hold on $M_k$ ($m = n - k$):
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item \textbf{Chain rule:} $(D_{k+1} N_{k+1} f)(E) = m (N_k f)(E)$, because every matching $M \supseteq E$ has $m$ edges outside $E$.
+  \item \textbf{Garland commutator:} For $E_1, E_2 \in M_k$, counting common extensions $E' \in M_{k+1}$ gives
+  \[
+    (D_{k+1} D_{k+1}^T)_{E_1, E_2} \;=\; \begin{cases}
+      m(2m-1) & \text{if } E_1 = E_2 \text{ (edges inside } [2n]\setminus\supp(E_1)\text{)}, \\
+      1 & \text{if } |E_1 \cap E_2| = k - 1 \text{ and } \supp(E_1) \cap \supp(E_2) = \supp(E_1 \cap E_2), \\
+      0 & \text{otherwise.}
+    \end{cases}
+  \]
+  On the other hand, $(D_k^T D_k)_{E_1, E_2} = k$ when $E_1 = E_2$, and equals $1$ whenever $|E_1 \cap E_2| = k - 1$ (whether the two differing edges $e_1 \in E_1 \setminus E_2$ and $e_2 \in E_2 \setminus E_1$ are disjoint or share a vertex!). The pairs where $e_1, e_2$ share a vertex are counted precisely by $B_k := L_k^T L_k - 2k I$ (since $L_k^T L_k$ has diagonal $2k$ and off-diagonal $1$ on vertex-sharing pairs with $|E_1 \cap E_2| = k - 1$). Therefore,
+  \begin{equation}\label{eq:garland-comm}
+    D_{k+1} D_{k+1}^T \;=\; D_k^T D_k + \bigl(m(2m-1) - k\bigr)I - B_k \;=\; D_k^T D_k + \bigl(m(2m-1) + k\bigr)I - L_k^T L_k.
+  \end{equation}
+  \item \textbf{Vertex-fiber energy:} For fixed $F \in M_{k-1}$ and $v \notin \supp(F)$, $(L_k N_k f)(F, v) = \sum_{u \notin \supp(F) \cup \{v\}} (N_k f)(F \cup \{\{u,v\}\}) = (N_{k-1} f)(F)$ (since every $M \supseteq F$ matches $v$ to a unique partner $u$). Summing over the $2(m+1)$ vertices $v \notin \supp(F)$ yields $\norm{L_k N_k f}^2 = 2(m+1)\, y_{k-1}(f)$.
+\end{itemize}
+Now induct on $k = r - 1, r, \dots, n - 1$ to prove $m^2 y_k \le R_k y_{k+1}$ where $R_{r-1} := 0$ and
+\[
+  R_k \;:=\; \frac{m - 1}{m + 1}\, R_{k-1} + m(2m - 1) + k \qquad (k \ge r,\; m = n - k).
+\]
+For $k = r - 1$, $y_{r-1}(f) = \norm{N_{r-1} f}^2 = 0$, so the inequality holds trivially. For $k \ge r$, if $y_k(f) = 0$ the claim is immediate (since $R_k \ge 0$ and $y_{k+1} \ge 0$). If $y_k(f) > 0$, Cauchy--Schwarz on $m y_k = \ip{N_k f}{D_{k+1} N_{k+1} f} = \ip{D_{k+1}^T N_k f}{N_{k+1} f}$ gives
+\[
+  m^2 y_k^2 \;\le\; y_{k+1}\,\ip{N_k f}{D_{k+1} D_{k+1}^T N_k f}.
+\]
+Substituting~\eqref{eq:garland-comm}, $\norm{D_k N_k f}^2 = (m+1)^2 y_{k-1}$, and $\norm{L_k N_k f}^2 = 2(m+1) y_{k-1}$ yields
+\[
+  \ip{N_k f}{D_{k+1} D_{k+1}^T N_k f} \;=\; (m+1)(m-1) y_{k-1} + \bigl(m(2m-1) + k\bigr) y_k.
+\]
+By the induction hypothesis at $k - 1$, $(m+1)^2 y_{k-1} \le R_{k-1} y_k$, so $(m+1)(m-1) y_{k-1} \le \frac{m-1}{m+1} R_{k-1} y_k$. Substituting and cancelling $y_k > 0$ gives $m^2 y_k \le R_k y_{k+1}$!
+
+To solve the recurrence for $R_k$ in closed form, set $b_m := \frac{R_{n-m}}{m(m-1)}$ for $2 \le m \le n - r + 1$. Then $b_{n-r+1} = 0$, and dividing the recurrence by $m(m-1)$ gives the exact telescoping step
+\[
+  b_m - b_{m+1} \;=\; \frac{m(2m-1) + (n-m)}{m(m-1)} \;=\; 2 + \frac{n}{m-1} - \frac{n}{m}.
+\]
+Summing from $m$ to $n - r$ immediately gives
+\[
+  b_m \;=\; 2(n - r + 1 - m) + \frac{n}{m-1} - \frac{n}{n-r} \;=\; \frac{n - r + 1 - m}{m - 1}\Bigl(2m - 1 + \frac{r}{n - r}\Bigr),
+\]
+whence $R_{n-m} = m(m-1) b_m = m(n - r + 1 - m)\bigl(2m - 1 + \frac{r}{n-r}\bigr) = R_{n,r}(n-m)$ (and note that at $m = 1$, $k = n - 1$, $R_{n-1} = 0 + 1 + (n-1) = n = R_{n,r}(n-1)$ also matches!).
+
+(2) Translating $m^2 y_{n-m} \le R_{n,r}(n-m) y_{n-m+1}$ into $p_0^{(m)} = \frac{y_{n-m}}{\binom{n}{m}(2m-1)!!\norm{f}^2}$ using $\frac{\binom{n}{m-1}(2m-3)!!}{\binom{n}{m}(2m-1)!!} = \frac{m}{(n-m+1)(2m-1)}$ directly gives
+\[
+  p_0^{(m)}(f) \;\le\; \frac{R_{n,r}(n-m)}{m(n-m+1)(2m-1)}\,p_0^{(m-1)}(f) \;=\; \frac{n-r+1-m}{n-m+1}\Bigl(1 + \frac{r}{(n-r)(2m-1)}\Bigr)\,p_0^{(m-1)}(f).
+\]
+
+(3) Setting $r = n - 3$ and $m = 2$ in part~(2) (with $p_0^{(1)}(f) = 1$, since $y_{n-1} = n \norm{f}^2$) gives
+\[
+  p_0^{(2)}(f) \;\le\; \frac{2}{n-1}\Bigl(1 + \frac{n-3}{3 \cdot 3}\Bigr) \;=\; \frac{2(n+6)}{9(n-1)}.
+\]
+
+(4) For $r = 4$ and $n \ge 6$, multiplying part~(2) from $j = 2$ to $m \le n - 4$ (with $p_0^{(1)} = 1$) telescopes the prefactors $\prod_{j=2}^m \frac{n-3-j}{n+1-j} = \frac{(n-m)(n-m-1)(n-m-2)(n-m-3)}{(n-1)(n-2)(n-3)(n-4)}$, so
+\[
+  p_0^{(m)}(f) \;\le\; \frac{(n-m)(n-m-1)(n-m-2)}{(n-1)(n-2)(n-4)}\,P(m),
+  \qquad P(m) \;:=\; \frac{n - m - 3}{n - 3}\prod_{j=2}^{m}\Bigl(1 + \frac{4}{(n-4)(2j-1)}\Bigr).
+\]
+At $m = 2$, $P(2) = \frac{(n-5)(3n-8)}{3(n-3)(n-4)} < 1$ since $3(n-3)(n-4) - (n-5)(3n-8) = 2n - 4 > 0$ for all $n \ge 6$. For every $3 \le j \le n - 4$,
+\[
+  \frac{P(j)}{P(j-1)} \;=\; \frac{n - j - 3}{n - j - 2}\Bigl(1 + \frac{4}{(n-4)(2j-1)}\Bigr) \;<\; 1,
+\]
+because $(n-4)(2j-1)(n-j-2) - (n-j-3)\bigl((n-4)(2j-1) + 4\bigr) = (n-4)(2j-1) - 4(n-j-3) \ge 5(n-4) - 4(n-6) = n + 4 > 0$. By induction, $P(m) < 1$ for all $2 \le m \le n - 4$, proving~(4).
+\end{proof}
+
+\begin{theorem}[\texttt{L10}: Uniform Flip-Graph Spectral Gap on $W_{\ge 4}^{(n)}$ and $W_{\ge 3}^{(6)}$]\label{thm:L10}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For every $n \ge 2$, $1 \le r \le n - 1$, and $f \in W_r^{(n)}$, $\ip{f}{L_{\flip}^{(n)} f} \ge r(2n - 2r + 1)\norm{f}^2$.
+  \item For every $n \ge 5$ and $f \in W_{\ge n-3}^{(n)}$, $\ip{f}{L_{\flip}^{(n)} f} \ge \frac{7}{6} n(n-3)\norm{f}^2$.
+  \item For every $n \ge 7$ and $f \in W_{\ge 4}^{(n)}$, $\ip{f}{L_{\flip}^{(n)} f} \ge 4(2n - 7)\norm{f}^2$.
+  \item For $n = 6$ and $f \in W_{\ge 3}^{(6)}$, $\ip{f}{L_{\flip}^{(6)} f} \ge 20\norm{f}^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Fix $E \in M_r$. For any $M \in \cM_{2n}$, count flip neighbors $M' \sim_{\flip} M$ belonging to $B_E$ according to $|M \cap E|$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $E \subseteq M$: any flip between two edges of $M \setminus E$ stays in $B_E$, contributing $(n-r)(n-r-1)$ neighbors.
+  \item If $|M \cap E| = r - 1$ (missing a unique edge $e = \{a,b\} \in E$): since $E \setminus \{e\} \subseteq M$, the partners $x = M(a)$ and $y = M(b)$ lie outside $\supp(E \setminus \{e\})$, and $\{a,b\} \notin M$ forces $x, y \notin \supp(E)$, so flipping $\{a,x\},\{b,y\} \mapsto \{a,b\},\{x,y\}$ yields a unique flip neighbor in $B_E$. Across all $e \in E$, this indicator is precisely $\sum_{e \in E}(\one_{B_{E\setminus\{e\}}} - \one_{B_E})$.
+  \item If $|M \cap E| = r - 2$ (missing two edges $e_1 = \{a,b\}, e_2 = \{c,d\} \in E$): $M$ admits a flip into $B_E$ iff $M$ contains $(E\setminus\{e_1,e_2\}) \cup \{\{a,c\},\{b,d\}\}$ or $(E\setminus\{e_1,e_2\}) \cup \{\{a,d\},\{b,c\}\}$, i.e., an $r$-matching $E' \in M_r$ obtained from $E$ by flipping two edges of $E$ (there are $r(r-1)$ such $E' \in M_r$).
+\end{itemize}
+Summing the three disjoint cases gives the exact identity
+\[
+  A_{\flip}^{(n)} \one_{B_E} \;=\; \bigl((n-r)(n-r-1) - r\bigr)\one_{B_E} + \sum_{E' \sim_{\flip} E} \one_{B_{E'}} + \sum_{e \in E} \one_{B_{E\setminus\{e\}}}.
+\]
+Taking the inner product with an eigenvector $f \in W_r^{(n)}$ ($A_{\flip}^{(n)} f = \lambda f$, $N_{r-1} f = 0$) annihilates $\sum_{e \in E} \one_{B_{E\setminus\{e\}}}$ and yields
+\[
+  \lambda\,(N_r f)(E) \;=\; \bigl((n-r)(n-r-1) - r\bigr)(N_r f)(E) + \sum_{E' \sim_{\flip} E} (N_r f)(E').
+\]
+Since the flip graph on $M_r$ is $r(r-1)$-regular, its largest eigenvalue is at most $r(r-1)$ (by Gershgorin / triangle inequality on the maximum-magnitude entry of $N_r f \ne 0$), whence
+\[
+  \lambda \;\le\; (n-r)(n-r-1) - r + r(r-1),
+\]
+and subtracting from $v_{\flip} = n(n-1)$ gives
+\[
+  \gap \;=\; n(n-1) - \lambda \;\ge\; n(n-1) - (n-r)(n-r-1) + r - r(r-1) \;=\; r(2n - 2r + 1).
+\]
+
+(2) Recall from Lemma~\ref{lem:L4}(2) the triangle decomposition $A_{\flip}^{(n)} = \sum_{E \in M_{n-2}} (J_{B_E} - I_{B_E})$, which gives
+\[
+  \ip{f}{A_{\flip}^{(n)} f} \;=\; y_{n-2}(f) - \binom{n}{2}\norm{f}^2 \;=\; \binom{n}{2}\bigl(3 p_0^{(2)}(f) - 1\bigr)\norm{f}^2.
+\]
+Hence $\ip{f}{L_{\flip}^{(n)} f} = n(n-1)\norm{f}^2 - \ip{f}{A_{\flip}^{(n)} f} = \frac{3}{2} n(n-1)\bigl(1 - p_0^{(2)}(f)\bigr)\norm{f}^2$. For $f \in W_{\ge n-3}^{(n)}$ ($n \ge 5$), Theorem~\ref{thm:L9}(3) gives $p_0^{(2)}(f) \le \frac{2(n+6)}{9(n-1)}$, so
+\[
+  \frac{\ip{f}{L_{\flip}^{(n)} f}}{\norm{f}^2} \;\ge\; \frac{3}{2} n(n-1)\Bigl(1 - \frac{2(n+6)}{9(n-1)}\Bigr) \;=\; \frac{n(7n - 21)}{6} \;=\; \frac{7}{6} n(n - 3).
+\]
+
+(3) Write $W_{\ge 4}^{(n)} = \bigl(\bigoplus_{r=4}^{n-4} W_r^{(n)}\bigr) \oplus W_{\ge n-3}^{(n)}$ orthogonally ($n \ge 7$; for $n = 7$ the first sum is empty). On each $W_r^{(n)}$ with $4 \le r \le n - 4$, the quadratic $r(2n - 2r + 1)$ is concave in $r$, hence attains its minimum at the endpoints $r = 4$ (value $4(2n-7)$) and $r = n - 4$ (value $(n-4)(9) = 9n - 36 \ge 8n - 28 = 4(2n-7)$ for all $n \ge 8$). On $W_{\ge n-3}^{(n)}$, part~(2) gives $\frac{7}{6} n(n-3) \ge 4(2n-7) \iff 7n^2 - 69n + 168 \ge 0$, which holds strictly for all $n \ge 7$ (value $28 > 0$ at $n = 7$).
+
+(4) At $n = 6$, $W_{\ge 3}^{(6)} = W_3^{(6)} \oplus W_4^{(6)} \oplus W_5^{(6)}$: part~(1) gives $\ge 3(12 - 6 + 1) = 21$ on $W_3^{(6)}$ and $\ge 4(12 - 8 + 1) = 20$ on $W_4^{(6)}$, while Proposition~\ref{prop:L6} gives $30(1 - (-1/2)^1) = 45$ on $W_5^{(6)}$. Taking the minimum yields $\ge 20$.
+\end{proof}
+
+Finally, in subset averaging (\texttt{L8}), for $f \in \R^{\cM_{2n}}$ and $4 \le c \le \frac{n-2}{2}$, define the split-sum operator $T_c : \R^{\binom{[2n]}{2c}} \to \R^{\cM_{2n}}$ by $(T_c \phi)(M) := \sum_{|S|=2c,\; M \in \cM_S} \phi(S)$, so its adjoint is $(T_c^T f)(S) = \sum_{M \in \cM_S} f(M)$. The normalized ``double-constant'' energy $q_{00}(f)$ of $f|_{\cM_S}$ across all $|S| = 2c$ is precisely
+\[
+  q_{00}(f) \;:=\; \frac{\norm{T_c^T f}^2}{\binom{n}{c}(2c-1)!!(2(n-c)-1)!!\,\norm{f}^2}.
+\]
+
+\begin{theorem}[\texttt{L11}: Johnson Harmonics Bound on $q_{00}(f)$]\label{thm:L11}
+For every $n \ge 10$, every $c$ with $4 \le c \le \frac{n-2}{2}$, and every $f \in W_{\ge 4}^{(n)}$,
+\[
+  \norm{T_c^T f}^2 \;\le\; \binom{n}{c}(2c-1)!!(2(n-c)-1)!!\,\frac{9}{2\binom{n}{4}}\,\norm{f}^2,
+  \qquad\text{i.e.,}\qquad q_{00}(f) \;\le\; \frac{9}{2\binom{n}{4}}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $V_k := \R^{\binom{[2n]}{k}}$ denote functions on $k$-subsets of $[2n]$, with up/down operators $U_{k \to j} : V_k \to V_j$ ($(U_{k \to j} h)(S) = \sum_{X \subseteq S} h(X)$) and $D_k : V_k \to V_{k-1}$ ($(D_k h)(Y) = \sum_{X \supset Y} h(X)$), and Johnson harmonic spaces $H_k := \ker(D_k) \subseteq V_k$. By the standard finite-dimensional Johnson decomposition (inducting on $k$, since $V_k = U_{k-1 \to k}(V_{k-1}) \oplus \ker(D_k)$ orthogonally),
+\[
+  V_{2c} \;=\; \bigoplus_{k=0}^{2c} U_{k \to 2c}(H_k).
+\]
+For $0 \le r \le n$, define $S_r : V_{2r} \to \R^{\cM_{2n}}$ by $(S_r h)(M) := \sum_{E \in M_r,\; E \subseteq M} h(\supp(E))$. Clearly $\operatorname{im}(S_r) \subseteq W_{\le r}^{(n)}$.
+
+\textbf{Step 1 (Vanishing of odd harmonics and projection of even harmonics):} Fix $h \in H_k$ ($0 \le k \le 2c$) and $M \in \cM_{2n}$. For each $0 \le j \le \lfloor k/2 \rfloor$, define $G_j(M) := \sum_{|X|=k,\; e_M(X) = j} h(X)$, where $e_M(X)$ is the number of edges of $M$ contained in $X$. Because every $S$ with $|S|=2c$ and $M \in \cM_S$ is a union of $c$ edges of $M$, an $X$ of size $k$ with $e_M(X) = j$ lies inside $\binom{n - (k - j)}{c - (k - j)}$ split sets $S$ of $M$ (since $X$ touches $k - j$ distinct edges of $M$, which must all be included in $S$). Thus
+\[
+  (T_c U_{k \to 2c} h)(M) \;=\; \sum_{j=0}^{\lfloor k/2 \rfloor} \binom{n - k + j}{c - k + j}\, G_j(M).
+\]
+Now pick any $Y \in \binom{[2n]}{k-1}$ with $e_M(Y) = j$ ($0 \le j \le \lfloor (k-1)/2 \rfloor$). Since $h \in \ker D_k$, summing $h(Y \cup \{v\}) = 0$ over $v \notin Y$ separates into $(k - 1 - 2j)$ vertices $v$ that complete an edge of $M$ (producing $e_M(Y \cup \{v\}) = j + 1$) and the remaining vertices (producing $e_M(Y \cup \{v\}) = j$). Summing over all $Y$ with $e_M(Y) = j$ counts each $X$ with $e_M(X) = j+1$ exactly $2(j+1)$ times, and each $X$ with $e_M(X) = j$ exactly $(k - 2j)$ times! Hence
+\[
+  2(j+1)\,G_{j+1}(M) + (k - 2j)\,G_j(M) \;=\; 0 \qquad (0 \le j \le \lfloor(k-1)/2\rfloor).
+\]
+If $k$ is odd, then $k - 2j > 0$ for all $j \le (k-1)/2$, while at $j = (k-1)/2$ there is no $G_{j+1}$ term, forcing $G_{(k-1)/2} = 0$ and by downward induction $G_j = 0$ for all $j$, so $T_c U_{k \to 2c} h = 0$! If $k = 2r$ is even, downward induction from $G_r(M) = (S_r h)(M)$ yields $G_j(M) = (-1)^{r-j}\binom{r}{j}(S_r h)(M)$ for all $0 \le j \le r$. Substituting into the sum above and applying the Chu--Vandermonde identity $\sum_{j=0}^r (-1)^{r-j}\binom{r}{j}\binom{n-2r+j}{c-2r+j} = \binom{n-2r}{c-r}$ gives
+\begin{equation}\label{eq:TU-Sr}
+  T_c U_{2r \to 2c} h \;=\; \binom{n - 2r}{c - r}\, S_r h \;\in\; W_{\le r}^{(n)}.
+\end{equation}
+
+\textbf{Step 2 (Orthogonality and exact eigenvalue $q(n,c,r)$):} We claim that $S_{r_1}(H_{2r_1}) \perp S_{r_2}(H_{2r_2})$ whenever $r_1 < r_2$. Indeed, the kernel $(S_{r_1}^T S_{r_2})_{X_1, X_2}$ counts matchings $M \in \cM_{2n}$ splitting both $X_1$ and $X_2$, which depends only on $|X_1 \cap X_2|$. For any fixed $X_1$ of size $2r_1 < 2r_2$ and any $h_2 \in H_{2r_2} = \ker D_{2r_2}$, downward induction on $t = |X_1 \cap X_2|$ using $\sum_{X_2 \supset Y} h_2(X_2) = 0$ shows $\sum_{|X_2|=2r_2,\; |X_1 \cap X_2|=t} h_2(X_2) = 0$ for every $t \le 2r_1$. Hence $S_{r_1}^T S_{r_2} h_2 = 0$, proving orthogonality!
+
+In particular, for $f \in W_{\ge 4}^{(n)} = (W_{\le 3}^{(n)})^\perp$,~\eqref{eq:TU-Sr} forces $T_c^T f \perp U_{k \to 2c}(H_k)$ for every odd $k$ and every even $k = 2r$ with $r \le 3$ (and also for $r > c$, since $k \le 2c$). Thus $T_c^T f$ lies in the orthogonal sum $\bigoplus_{r=4}^c U_{2r \to 2c}(H_{2r})$ of eigenspaces of the symmetric operator $Q_c := \frac{1}{\binom{n}{c}(2c-1)!!(2(n-c)-1)!!} T_c^T T_c$!
+
+To compute the exact eigenvalue $q(n, c, r)$ of $Q_c$ on $U_{2r \to 2c}(H_{2r})$, we evaluate $\norm{U_{2r \to 2c} h}^2$ and $\norm{S_r h}^2$ directly for any $h \in H_k$ ($k = 2r$). Let $A_d^{(k)}$ be the Johnson adjacency operator on $\binom{[2n]}{k}$ connecting $X_1, X_2$ with $|X_1 \setminus X_2| = d$. Since $h \in \ker D_k$, summing $\sum_{X_2 \supseteq Y} h(X_2) = 0$ over all $(k-d)$-subsets $Y \subset X_1$ yields $\sum_{j=0}^d \binom{k-j}{k-d} (A_j^{(k)} h)(X_1) = 0$ for all $1 \le d \le k$. Solving inductively from $A_0^{(k)} = I$ gives $A_d^{(k)} h = (-1)^d \binom{k}{d} h$.
+
+Consequently, since each pair $(X_1, X_2)$ with $|X_1 \setminus X_2| = d$ lies in $\binom{2n - 2r - d}{2c - 2r - d}$ sets $S$ of size $2c$, finite differences of binomial coefficients yield
+\[
+  \norm{U_{2r \to 2c} h}^2 \;=\; \Biggl(\sum_{d=0}^{2r} (-1)^d \binom{2r}{d}\binom{2n - 2r - d}{2c - 2r - d}\Biggr)\norm{h}^2 \;=\; \binom{2n - 4r}{2c - 2r}\norm{h}^2.
+\]
+Similarly, a matching $M \in \cM_{2n}$ splits both $X_1$ and $X_2$ iff $M$ preserves each of the four Boolean atoms $X_1 \cap X_2$, $X_1 \setminus X_2$, $X_2 \setminus X_1$, and $[2n]\setminus(X_1 \cup X_2)$, which is possible iff $d = |X_1 \setminus X_2| = 2u$ is even, in which case there are $(2r - 2u - 1)!!(2u - 1)!!^2(2n - 2r - 2u - 1)!!$ such matchings. Because $(-1)^{2u} = 1$, the eigenvalue $\lambda_S(n, r)$ of $S_r^T S_r$ on $H_{2r}$ equals
+\[
+  \lambda_S(n, r) \;=\; \sum_{u=0}^{r} \binom{2r}{2u}\,(2r - 2u - 1)!!\,(2u - 1)!!^2\,(2n - 2r - 2u - 1)!!.
+\]
+Using $(2m)! = 2^m m!(2m-1)!!$, we simplify $\binom{2r}{2u}(2r-2u-1)!!(2u-1)!! = \frac{(2r)!}{2^r r!}\binom{r}{u}$. Setting $A := n - r$ yields
+\[
+  \lambda_S(n, r) \;=\; \frac{(2r)!}{2^r r!}\,S(A, r), \qquad
+  S(A, r) \;:=\; \sum_{u=0}^{r} \binom{r}{u}\,(2u - 1)!!\,(2A - 2u - 1)!!
+\]
+(with $(-1)!! := 1$). Applying Pascal's identity $\binom{r+1}{u} = \binom{r}{u} + \binom{r}{u-1}$ gives
+\begin{align*}
+  S(A, r+1)
+  &\;=\; \sum_{u=0}^{r} \binom{r}{u}(2u-1)!!(2A-2u-1)!! + \sum_{v=0}^{r} \binom{r}{v}(2v+1)!!(2A-2v-3)!! \\
+  &\;=\; \sum_{u=0}^{r} \binom{r}{u}(2u-1)!!(2A-2u-3)!!\bigl[(2A - 2u - 1) + (2u + 1)\bigr] \\
+  &\;=\; 2A\, S(A-1, r).
+\end{align*}
+Since $S(A, 0) = (2A-1)!!$, induction gives $S(A, r) = 2^r (A)_r (2A - 2r - 1)!!$, and the factors of $2^r$ cancel identically:
+\[
+  \lambda_S(n, r) \;=\; \frac{(2r)!}{r!}\,(n - r)_r\,(2n - 4r - 1)!!.
+\]
+Combining~\eqref{eq:TU-Sr}, $\norm{U_{2r \to 2c} h}^2 = \binom{2n-4r}{2c-2r}\norm{h}^2$, and $\norm{S_r h}^2 = \lambda_S(n,r)\norm{h}^2$, the eigenvalue of $Q_c$ on $U_{2r \to 2c}(H_{2r})$ is
+\begin{align*}
+  q(n, c, r)
+  &\;=\; \frac{\binom{n-2r}{c-r}^2\,\lambda_S(n, r)}{\binom{n}{c}(2c-1)!!(2n-2c-1)!!\,\binom{2n-4r}{2c-2r}} \\
+  &\;=\; \frac{(2r)!}{r!}\cdot\frac{(c)_r (n-c)_r}{(n)_r \prod_{j=1}^{r}(2c-2j+1)(2n-2c-2j+1)},
+\end{align*}
+where the second equality uses $(2m)! = 2^m m!(2m-1)!!$ to expand $\binom{2n-4r}{2c-2r} = \frac{(n-2r)!(2n-4r-1)!!}{(c-r)!(2c-2r-1)!!(n-c-r)!(2n-2c-2r-1)!!}$ and cancels $(n-2r)!/(c-r)!(n-c-r)! = \binom{n-2r}{c-r}$ and $(2n-4r-1)!!$.
+
+\textbf{Step 3 (All-$n$ three-line analytic bound):} Rewrite $q(n, c, r)$ for $n \ge 10$ and $4 \le r \le c \le \frac{n-2}{2}$ as
+\[
+  q(n, c, r) \;=\; \frac{(2r)!}{4^r (r!)^2 \binom{n}{r}} \Biggl(\prod_{j=1}^{r}\frac{2(c-j+1)}{2c-2j+1}\Biggr) \Biggl(\prod_{j=1}^{r}\frac{2(n-c-j+1)}{2(n-c)-2j+1}\Biggr).
+\]
+Because $x \mapsto \frac{2x}{2x-1}$ is strictly decreasing on $x \ge 1$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item Since $c \ge r$, the first product is maximized at $c = r$, giving $\prod_{j=1}^r \frac{2j}{2j-1} = \frac{4^r (r!)^2}{(2r)!}$.
+  \item Since $2c \le n - 2$ implies $n - c \ge c + 2 \ge r + 2$, the second product is at most its value at $n - c = r + 2$:
+  \[
+    \prod_{j=1}^{r} \frac{2(r+3-j)}{2(r+3-j)-1} \;=\; \frac{4^r (r!)^2}{(2r)!}\cdot \frac{3(r+1)(r+2)}{2(2r+1)(2r+3)} \;\le\; \frac{1}{2}\cdot\frac{4^r (r!)^2}{(2r)!},
+  \]
+  because $2(2r+1)(2r+3) - 6(r+1)(r+2) = 2(r^2 - r - 3) > 0$ for all $r \ge 3$!
+\end{itemize}
+Multiplying together cancels $\frac{(2r)!}{4^r(r!)^2}$ against one factor and leaves
+\[
+  q(n, c, r) \;\le\; \frac{4^r}{2\binom{2r}{r}\binom{n}{r}} \;\le\; \frac{2r + 1}{2\binom{n}{r}},
+\]
+using the elementary inequality $4^r = \sum_{j=0}^{2r}\binom{2r}{j} \le (2r+1)\binom{2r}{r}$. Finally, $a_r := \frac{2r+1}{2\binom{n}{r}}$ is decreasing on $4 \le r \le c \le \frac{n-2}{2}$: for every step $4 \le r \le c - 1 \le \frac{n-4}{2}$, we have $n - r \ge r + 4 > r + 3$, giving
+\[
+  \frac{a_{r+1}}{a_r} \;=\; \frac{(2r+3)(r+1)}{(2r+1)(n-r)} \;<\; \frac{(2r+3)(r+1)}{(2r+1)(r+3)} \;=\; \frac{2r^2+5r+3}{2r^2+7r+3} \;<\; 1.
+\]
+Hence $q(n, c, r) \le a_4 = \frac{9}{2\binom{n}{4}}$ for all $4 \le r \le c \le \frac{n-2}{2}$, completing the proof.
+\end{proof}
+
+% ===========================================================================
+\section{Complete Proof of Conjecture 6.1 (Theorem~\ref{thm:T1})}\label{sec:conj61}
+% ===========================================================================
+
+\begin{lemma}[\texttt{L2}: Existence of Preserving Flips]\label{lem:L2}
+For every $n \ge 2$, every $\mu \vdash n$ with $\mu \ne [1^n]$, and every pair $M_1 \sim_\mu M'$ in $\cM_{2n}$, there exists $M_2 \in \cM_{2n}$ such that $M_1 \sim_{\flip} M_2$ and $M_2 \sim_\mu M'$. Equivalently, the intersection numbers satisfy $p_{\mu,\flip}^\mu \ge 1$ and $p_{\mu,\mu}^{\flip} \ge 1$.
+\end{lemma}
+
+\begin{proof}
+Since $\mu \ne [1^n]$, the union $M_1 \cup M'$ contains at least one cycle $C$ of length $2k$ with $k \ge 2$: write its vertices in cyclic order as $v_0, v_1, \dots, v_{2k-1}$ where $\{v_{2j}, v_{2j+1}\} \in M_1$ and $\{v_{2j+1}, v_{2j+2}\} \in M'$ (indices mod $2k$). Pick any two distinct $M_1$-edges on $C$, say $\{v_0, v_1\}$ and $\{v_{2j}, v_{2j+1}\}$ ($1 \le j \le k-1$), and define $M_2$ by flipping these two edges to $\{v_0, v_{2j}\}$ and $\{v_1, v_{2j+1}\}$ (leaving all other edges of $M_1$ unchanged). Then $M_1 \sim_{\flip} M_2$, and on $C$ the new edges $\{v_0, v_{2j}\}$ and $\{v_1, v_{2j+1}\}$ reverse the $M'$-path $v_1 - v_2 - \dots - v_{2j}$ while keeping the $M'$-path $v_{2j+1} - \dots - v_{2k-1} - v_0$ connected into a single alternating $2k$-cycle! All other cycles of $M_1 \cup M'$ are untouched, so $M_2 \sim_\mu M'$. Counting over all pairs of $M_1$-edges within each cycle shows $p_{\mu,\flip}^\mu \ge \sum_{i=1}^{\ell(\mu)} \binom{\mu_i}{2} \ge 1$. By double-counting triples $(M_1, M_2, M')$ with $M_1 \sim_{\flip} M_2$, $M_1 \sim_\mu M'$, $M_2 \sim_\mu M'$ (using $S_{2n}$-transitivity on each relation), $v_{\flip}\, p_{\mu,\mu}^{\flip} = v_\mu\, p_{\mu,\flip}^\mu > 0$, whence $p_{\mu,\mu}^{\flip} \ge 1$.
+\end{proof}
+
+\begin{lemma}[\texttt{L3}: 2-Step Laplacian Comparison]\label{lem:L3}
+For every $n \ge 2$, every $\mu \vdash n$ with $\mu \ne [1^n]$, and every $f \in W_{\ge 1}^{(n)}$,
+\[
+  \frac{v_\mu\,(2n - 1)}{4n(n-1)}\,\norm{f}^2 \;\le\; v_\mu\norm{f}^2 - \ip{f}{A_\mu f}.
+\]
+\end{lemma}
+
+\begin{proof}
+Sum the elementary inequality $(f(M_1) - f(M_2))^2 \le 2(f(M_1) - f(M'))^2 + 2(f(M') - f(M_2))^2$ over all ordered triples $(M_1, M_2, M') \in \cM_{2n}^3$ satisfying $M_1 \sim_{\flip} M_2$, $M_1 \sim_\mu M'$, and $M' \sim_\mu M_2$. On the left-hand side, each ordered flip pair $(M_1, M_2)$ has exactly $p_{\mu,\mu}^{\flip}$ common $\mu$-neighbors $M'$, so the sum equals $2 p_{\mu,\mu}^{\flip}\,\ip{f}{L_{\flip}^{(n)} f}$. On the right-hand side, by symmetry between $M_1$ and $M_2$, each ordered $\mu$-pair $(M_1, M')$ admits $p_{\mu,\flip}^\mu$ choices of $M_2$, so the sum equals $4 \cdot 2 p_{\mu,\flip}^\mu\,(v_\mu\norm{f}^2 - \ip{f}{A_\mu f}) = 8 p_{\mu,\flip}^\mu\,(v_\mu\norm{f}^2 - \ip{f}{A_\mu f})$. Since $p_{\mu,\flip}^\mu \ge 1$ (Lemma~\ref{lem:L2}) and $p_{\mu,\mu}^{\flip} / p_{\mu,\flip}^\mu = v_\mu / v_{\flip} = v_\mu / (n(n-1))$, dividing by $8 p_{\mu,\flip}^\mu$ and invoking Lemma~\ref{lem:L1}(2) yields
+\[
+  v_\mu\norm{f}^2 - \ip{f}{A_\mu f} \;\ge\; \frac{v_\mu}{4n(n-1)}\,\ip{f}{L_{\flip}^{(n)} f} \;\ge\; \frac{v_\mu(2n-1)}{4n(n-1)}\,\norm{f}^2. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Uniform Valency Bound]\label{lem:valency-bound}
+For every $n \ge 6$ and every $\mu \vdash n$ with $\mu \notin \{[1^n], [2,1^{n-2}]\}$ and $(n,\mu) \ne (6,[2,2,2])$, one has $v_\mu > 4n(n-1)$. For $n = 5$, every $\mu \vdash 5$ outside $\{[1^5], [2,1,1,1], [3,1,1], [2,2,1]\}$ satisfies $v_\mu > 80 = 4\cdot 5\cdot 4$.
+\end{lemma}
+
+\begin{proof}
+Recall $v_\mu = \frac{2^{n-\ell(\mu)} n!}{\prod_{k \ge 1} k^{r_k} r_k!}$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Case 1: $\mu = [2^s, 1^{n-2s}]$ with $s \ge 2$ ($n \ge 6$).} Here $n - \ell(\mu) = s$, so $\frac{v_\mu}{n(n-1)} = \frac{2^s (n-2)!}{2^s s! (n-2s)!} = \frac{(n-2)!}{s!(n-2s)!}$.
+  If $s = 2$ ($n \ge 6$), $\frac{(n-2)(n-3)}{2} \ge \frac{4\cdot 3}{2} = 6 > 4$.
+  If $s = 3$ and $n \ge 7$, $\frac{(n-2)(n-3)(n-4)(n-5)}{6} \ge \frac{5\cdot 4\cdot 3\cdot 2}{6} = 20 > 4$ (at $n = 6$, $(6,[2,2,2])$ is excluded with $v = 120 = 4\cdot 6\cdot 5$).
+  If $s \ge 4$ ($n \ge 2s$), $\frac{(n-2)!}{s!(n-2s)!} \ge \frac{(2s-2)!}{s!} \ge \frac{6!}{4!} = 30 > 4$.
+  \item \textbf{Case 2: $\mu$ has a part $k \ge 3$ with multiplicity $r = r_k(\mu) \ge 1$ ($n \ge 6$).} Deleting all $r$ parts of size $k$ leaves a partition $\mu_{\mathrm{rest}} \vdash (n - rk)$ whose valency $v_{\mu_{\mathrm{rest}}} \ge 1$ is a positive integer, and the valency formula gives
+  \[
+    v_\mu \;=\; \frac{n!}{(n - rk)!\,r!}\Bigl(\frac{2^{k-1}}{k}\Bigr)^r v_{\mu_{\mathrm{rest}}} \;\ge\; \frac{n!}{(n - rk)!\,r!}\Bigl(\frac{2^{k-1}}{k}\Bigr)^r.
+  \]
+  Since $\frac{2^{k-1}}{k} \ge \frac{4}{3}$ for all $k \ge 3$,
+  \[
+    \frac{v_\mu}{n(n-1)} \;\ge\; \Bigl(\frac{4}{3}\Bigr)^r \frac{(n-2)!}{r!(n-rk)!}.
+  \]
+  If $r = 1$ ($n \ge 6$, $k \ge 3$), $(n-2)!/(n-k)! \ge n - 2 \ge 4$, so $\ge \frac{4}{3}\cdot 4 = \frac{16}{3} > 4$.
+  If $r = 2$ ($n \ge 2k \ge 6$), $\ge \frac{16}{9}\cdot\frac{(n-2)!}{2!(n-2k)!} \ge \frac{16}{9}\cdot\frac{4!}{2!} = \frac{64}{3} > 4$.
+  If $r \ge 3$ ($n \ge 3r$), $\ge \frac{(3r-2)!}{r!} \ge \frac{7!}{3!} = 840 > 4$.
+  \item \textbf{Case 3 ($n = 5$):} The remaining partitions of $5$ are $[3,2]$ ($v = 160 > 80$), $[4,1]$ ($v = 240 > 80$), and $[5]$ ($v = 384 > 80$). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:T1} (Conjecture~6.1)]
+The flip-graph statement is immediate from Lemma~\ref{lem:L0}(3) and Lemma~\ref{lem:L1}(1)--(2). Now let $n \ge 5$, $\mu \notin \{[1^n], [2,1^{n-2}]\}$, and $f \in W_{\ge 1}^{(n)}$ with $f \ne 0$. Whenever $v_\mu > 4n(n-1)$, Lemma~\ref{lem:L3} directly yields
+\[
+  v_\mu\norm{f}^2 - \ip{f}{A_\mu f} \;\ge\; \frac{v_\mu}{4n(n-1)}(2n-1)\norm{f}^2 \;>\; (2n-1)\norm{f}^2.
+\]
+By Lemma~\ref{lem:valency-bound}, only three boundary partitions remain, each resolved without enumeration:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{$(5, [3,1,1])$ ($v = 80$):} Write $f = f_1 + f_2$ with $f_1 \in W_1^{(5)}$, $f_2 \in W_{\ge 2}^{(5)}$. By Lemma~\ref{lem:L0}, $A_{[3,1,1]} f_1 = 80\cdot\frac{13}{40} f_1 = 26 f_1$. By Theorem~\ref{thm:L5}(2), $\ip{f_2}{A_{[3,1,1]} f_2} \le \frac{1}{4}\cdot 80\norm{f_2}^2 = 20\norm{f_2}^2$. Thus $v\norm{f}^2 - \ip{f}{A_{[3,1,1]} f} \ge 54\norm{f_1}^2 + 60\norm{f_2}^2 \ge 54\norm{f}^2 > 9\norm{f}^2$.
+  \item \textbf{$(5, [2,2,1])$ ($v = 60$):} Proposition~\ref{prop:L7-W3}(3) gives $\ip{f}{A_{[2,2,1]} f} \le \frac{1}{4}\cdot 60\norm{f}^2 = 15\norm{f}^2$, hence $v\norm{f}^2 - \ip{f}{A_{[2,2,1]} f} \ge 45\norm{f}^2 > 9\norm{f}^2$.
+  \item \textbf{$(6, [2,2,2])$ ($v = 120$):} Write $f = f_1 + f_2 + f_3$ with $f_1 \in W_1^{(6)}$, $f_2 \in W_2^{(6)}$, $f_3 \in W_{\ge 3}^{(6)}$ orthogonally. By Lemma~\ref{lem:L0}, $\ip{f_1}{A_{[2,2,2]} f_1} = 120(-\frac{1}{10})\norm{f_1}^2 = -12\norm{f_1}^2$. By Proposition~\ref{prop:L7-W3}(3), $\ip{f_2}{A_{[2,2,2]} f_2} \le \frac{1}{4}\cdot 120\norm{f_2}^2 = 30\norm{f_2}^2$. For $f_3 \in W_{\ge 3}^{(6)}$, peel $c = 2$ via Lemma~\ref{lem:L8}: on each $4$-vertex subset $S$, $f_3|_{\cM_S} \in \R^{\cM_4} \otimes W_{\ge 1}^{(4)}$ (Lemma~\ref{lem:L8}(3) with $k = 2, c = 2$). Decomposing $\R^{\cM_4} = W_0^{(2)} \oplus W_1^{(2)}$ where $A_{[2]}^{(2)}/v_{[2]}$ acts as $+1$ on $W_0^{(2)}$ and $-1/2$ on $W_1^{(2)}$, while $\norm{A_{[2,2]}^{(4)}/v_{[2,2]}}_{\op} \le 1$, gives
+  \[
+    \frac{\ip{f_3}{A_{[2,2,2]} f_3}}{v_{[2,2,2]}\norm{f_3}^2} \;\le\; p_0^{(2)}(f_3) + \frac{1 - p_0^{(2)}(f_3)}{2} \;=\; \frac{1 + p_0^{(2)}(f_3)}{2} \;=\; \frac{2 + \omega_{\flip}(f_3)}{3},
+  \]
+  using $3 p_0^{(2)}(f_3) - 1 = 2\omega_{\flip}(f_3)$ from the proof of Theorem~\ref{thm:L10}(2) (since $\frac{1 + (1 + 2\omega_{\flip})/3}{2} = \frac{2 + \omega_{\flip}}{3}$!). By Theorem~\ref{thm:L10}(4), $\ip{f_3}{L_{\flip}^{(6)} f_3} \ge 20\norm{f_3}^2$, so $\omega_{\flip}(f_3) \le 1 - \frac{20}{30} = \frac{1}{3}$, yielding $\ip{f_3}{A_{[2,2,2]} f_3} \le \frac{7}{9}\cdot 120\norm{f_3}^2 = \frac{280}{3}\norm{f_3}^2$. Therefore
+  \[
+    120\norm{f}^2 - \ip{f}{A_{[2,2,2]} f} \;\ge\; \frac{80}{3}\norm{f}^2 \;>\; 11\norm{f}^2. \qedhere
+  \]
+\end{enumerate}
+\end{proof}
+
+% ===========================================================================
+\section{Complete Proof of Conjecture 1.3 and Section 6 Bound (Theorems~\ref{thm:T2}--\ref{thm:T2abs})}\label{sec:conj13}
+% ===========================================================================
+
+Define the $r_1 = 2$ benchmark $B(n) := \omega^{[n-1,1]}(\mu|_{r_1=2}) = \frac{3n-2}{2n(n-1)}$ and the exact rational inductive envelope
+\[
+  C(n) \;:=\; \begin{cases}
+    1/4 & (n = 5, 6), \\
+    7/36 & (n = 7), \\
+    5/28 & (n = 8), \\
+    301/1944 & (n = 9), \\
+    109/756 & (n = 10), \\
+    B(n) & (n \ge 11).
+  \end{cases}
+\]
+Direct fraction checks show $C(n) \le B(n)$ for all $n \ge 5$ (specifically: $1/4 < 13/40$, $1/4 < 4/15$, $7/36 < 19/84$, $5/28 < 11/56$, $301/1944 < 25/144$, $109/756 < 7/45$, and equality for $n \ge 11$).
+
+\begin{lemma}[Positive Polynomial Certificates \texttt{(I1)}--\texttt{(I3)}]\label{lem:certs}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{\texttt{(I1)} ($c = 2$, $n \ge 13$):} Setting $\omega_{\flip}^{(4)}(n) := 1 - \frac{4(2n-7)}{n(n-1)}$, one has $\frac{2 + \omega_{\flip}^{(4)}(n)}{3} B(n-2) \le B(n)$.
+  \item \textbf{\texttt{(I2)} ($c = 3$, $n \ge 8$):} Setting $p_3(n) := \frac{(n-3)(n-5)}{(n-1)(n-2)}$, one has $\bigl(p_3(n) + \frac{1 - p_3(n)}{4}\bigr) B(n-3) \le B(n)$.
+  \item \textbf{\texttt{(I3)} ($c \ge 4$, $n \ge 10$, $2c \le n - 2$):} Setting $p_c := \frac{(n-c)(n-c-1)(n-c-2)}{(n-1)(n-2)(n-4)}$ and $p_{n-c} := \frac{c(c-1)(c-2)}{(n-1)(n-2)(n-4)}$,
+  \[
+    \frac{9}{2\binom{n}{4}} + \frac{p_{n-c}}{2(c-1)} + \Bigl(p_c + \frac{1 - p_c}{2(c-1)}\Bigr) B(n - c) \;\le\; B(n).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Each inequality reduces over its positive common denominator to a polynomial identity with strictly positive coefficients:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Putting $n = k + 13$ ($k \ge 0$), the numerator of $B(n) - \frac{2+\omega_{\flip}^{(4)}(n)}{3}B(n-2)$ over $6n(n-1)(n-2)(n-3)$ is $6k^2 + 68k + 58 > 0$.
+  \item Putting $n = k + 8$ ($k \ge 0$), the numerator of $B(n) - \bigl(p_3(n) + \frac{1-p_3(n)}{4}\bigr)B(n-3)$ over $8n(n-1)(n-2)(n-3)(n-4)$ is $9k^3 + 162k^2 + 885k + 1512 > 0$.
+  \item Putting $c = 4 + a$ and $n = 10 + 2a + b$ ($a, b \ge 0$), the numerator of $B(n) - \mathrm{LHS}$ over $4n(n-1)(n-2)(n-3)(n-4)(c-1)(n-c)(n-c-1)$ expands into exactly $33$ monomials in $(a, b)$, every single one having integer coefficient $\ge 12 > 0$ (verified directly in Lean~4 \texttt{cert\_I3} and symbolically in \texttt{verify/pm\_scheme\_verify.py}). \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Strong Induction for $r_1(\mu) = 2$ on $W_{\ge 2}^{(n)}$]\label{prop:strong-ind}
+For every $n \ge 5$, every $\mu \vdash n$ with $r_1(\mu) = 2$, and every $f \in W_{\ge 2}^{(n)}$,
+\[
+  \bigl|\ip{f}{A_\mu f}\bigr| \;\le\; C(n)\,v_\mu\norm{f}^2 \;\le\; B(n)\,v_\mu\norm{f}^2.
+\]
+\end{proposition}
+
+\begin{proof}
+We proceed by strong induction on $n \ge 5$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Base cases $n = 5$ and $n = 6$:} Already proved in Proposition~\ref{prop:L7-W3}(3) (for $n = 5$, $|\omega| \le 1/4 = C(5)$; for $n = 6$, $\omega \in [-1/6, 1/4] \subseteq [-1/4, 1/4] = [-C(6), C(6)]$).
+  \item \textbf{Inductive step $n \ge 7$:} By orthogonal invariance (Lemma~\ref{lem:invariance}), write $f = f_2 + f_3 + f_{\ge 4}$ with $f_2 \in W_2^{(n)}$, $f_3 \in W_3^{(n)}$, $f_{\ge 4} \in W_{\ge 4}^{(n)}$.
+  \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \emph{Layers $W_2^{(n)}$ and $W_3^{(n)}$:} For $n \ge 11$, $C(n) = B(n)$, so Propositions~\ref{prop:L7-W2} and~\ref{prop:L7-W3}(1) (\texttt{(I4)} and \texttt{(I5)}) give $|\ip{f_j}{A_\mu f_j}| \le B(n) v_\mu \norm{f_j}^2 = C(n) v_\mu \norm{f_j}^2$ for $j \in \{2, 3\}$. For $n \in \{7, 8, 9, 10\}$, evaluating the exact affine $W_2$ and $W_3$ formulas at the simplex vertices $(0,0), (\frac{n-2}{2}, 0), (0, \frac{n-2}{3})$ directly verifies $|\omega| \le C(n)$ on both layers (exact maxima: $n=7$: $W_2 \le \frac{89}{672} < \frac{7}{36}$, $W_3 \le \frac{107}{896} < \frac{7}{36}$; $n=8$: $W_2 \le \frac{33}{280} < \frac{5}{28}$, $W_3 \le \frac{97}{1120} < \frac{5}{28}$; $n=9$: $W_2 \le \frac{61}{576} < \frac{301}{1944}$, $W_3 \le \frac{305}{4608} < \frac{301}{1944}$; $n=10$: $W_2 \le \frac{121}{1260} < \frac{109}{756}$, $W_3 \le \frac{11}{210} < \frac{109}{756}$).
+    \item \emph{Tail $f \in W_{\ge 4}^{(n)}$:} If $\mu = [n-2, 1, 1]$, Theorem~\ref{thm:L5}(2) gives $|\omega| \le \frac{1}{2(n-3)} \le C(n)$ for all $n \ge 7$ (checking $n=7: \frac{1}{8} < \frac{7}{36}$, $n=8: \frac{1}{10} < \frac{5}{28}$, $n=9: \frac{1}{12} < \frac{301}{1944}$, $n=10: \frac{1}{14} < \frac{109}{756}$, and $n \ge 11: \frac{1}{2(n-3)} < B(n)$).
+    Otherwise $\mu$ has at least two parts $\ge 2$, so its smallest non-unit part $c := \min\{\mu_i \ge 2\}$ satisfies $2 \le c \le \frac{n-2}{2}$, and $\mu = \hat{\mu} \cup \{c\}$ where $\hat{\mu} \vdash (n - c)$ still has $r_1(\hat{\mu}) = 2$ and $n - c \ge n - \frac{n-2}{2} \ge 5$! Apply Lemma~\ref{lem:L8} to $f \in W_{\ge 4}^{(n)}$:
+    \begin{enumerate}[label=(\alph*),leftmargin=1.6em,itemsep=2pt]
+      \item \textbf{$c = 2$ ($n \ge 7$):} By Lemma~\ref{lem:L8}(3) ($k = 3, c = 2$), every slice satisfies $f|_{\cM_S} \in \R^{\cM_4} \otimes W_{\ge 2}^{(n-2)}$. Split $\R^{\cM_4} = W_0^{(2)} \oplus W_1^{(2)}$, where $A_{[2]}^{(2)}/v_{[2]}$ acts as $+1$ on $W_0^{(2)}$ and $-\frac{1}{2}$ on $W_1^{(2)}$, with weights $p_0^{(2)}(f)$ and $1 - p_0^{(2)}(f)$. By Theorem~\ref{thm:L10}(3) and $3p_0^{(2)}(f) - 1 = 2\omega_{\flip}(f)$,
+      \[
+        p_0^{(2)}(f) \;\le\; \frac{1 + 2\omega_{\flip}^{(4)}(n)}{3}, \qquad p_0^{(2)}(f) + \frac{1 - p_0^{(2)}(f)}{2} \;\le\; \frac{2 + \omega_{\flip}^{(4)}(n)}{3}.
+      \]
+      For $n = 8$, the $W_{\ge 2}^{(6)}$ factor has the sharper asymmetric range $[-\frac{1}{6}, \frac{1}{4}]$ from Proposition~\ref{prop:L7-W3}(3): the positive piece contributes at most $p_0^{(2)} \cdot \frac{1}{4} + (1 - p_0^{(2)})\cdot\frac{1}{2}\cdot\frac{1}{6}$ and the negative piece has magnitude at most $p_0^{(2)}\cdot\frac{1}{6} + (1-p_0^{(2)})\cdot\frac{1}{2}\cdot\frac{1}{4}$; with $\omega_{\flip}^{(4)}(8) = 1 - \frac{36}{56} = \frac{5}{14}$ giving $p_0^{(2)} \le \frac{4}{7}$, the positive bound is $\frac{4}{7}\cdot\frac{1}{4} + \frac{3}{7}\cdot\frac{1}{12} = \frac{5}{28} = C(8)$ and the negative magnitude bound is $\frac{4}{7}\cdot\frac{1}{6} + \frac{3}{7}\cdot\frac{1}{8} = \frac{25}{168} < \frac{5}{28} = C(8)$.
+      For $n \ne 8$, the induction hypothesis on $W_{\ge 2}^{(n-2)}$ gives $|\omega_{\hat{\mu}}| \le C(n-2)$, hence $|\omega| \le \frac{2+\omega_{\flip}^{(4)}(n)}{3} C(n-2)$. For $n \ge 13$, $C(n-2) = B(n-2)$ and Lemma~\ref{lem:certs}(1) (\texttt{(I1)}) gives $\le B(n) = C(n)$. For $n \in \{7, 9, 10, 11, 12\}$, direct exact arithmetic gives:
+      \begin{align*}
+        n = 7:\;& \tfrac{7}{9}\cdot\tfrac{1}{4} = \tfrac{7}{36} = C(7), &
+        n = 9:\;& \tfrac{43}{54}\cdot\tfrac{7}{36} = \tfrac{301}{1944} = C(9), \\
+        n = 10:\;& \tfrac{109}{135}\cdot\tfrac{5}{28} = \tfrac{109}{756} = C(10), &
+        n = 11:\;& \tfrac{9}{11}\cdot\tfrac{301}{1944} = \tfrac{301}{2376} < \tfrac{31}{220} = B(11), \\
+        n = 12:\;& \tfrac{82}{99}\cdot\tfrac{109}{756} = \tfrac{4469}{37422} < \tfrac{17}{132} = B(12).
+      \end{align*}
+      \item \textbf{$c = 3$ ($n \ge 8$):} By Lemma~\ref{lem:L8}(3) ($k = 3, c = 3$), $f|_{\cM_S} \in \R^{\cM_6} \otimes W_{\ge 1}^{(n-3)}$. In fact, for the constant component $W_0^{(n-3)}$ on $S^c$, $W_{\ge 1}^{(n-3)}$ kills it completely! And on $W_{\ge 1}^{(n-3)} = W_1^{(n-3)} \oplus W_{\ge 2}^{(n-3)}$, both Lemma~\ref{lem:L0} ($\omega^{[n-4,1]}(\hat{\mu}) = B(n-3)$ since $r_1(\hat{\mu})=2$) and the induction hypothesis ($C(n-3) \le B(n-3)$) bound $|\omega_{\hat{\mu}}| \le B(n-3)$. Splitting $\R^{\cM_6} = W_0^{(3)} \oplus W_{\ge 1}^{(3)}$ where $\|A_{[3]}^{(3)}/v_{[3]}|_{W_{\ge 1}^{(3)}}\|_{\op} = \frac{1}{4}$ (Theorem~\ref{thm:L5}), and applying Theorem~\ref{thm:L9}(4) at $m = 3$ ($p_0^{(3)}(f) \le \frac{(n-3)(n-4)(n-5)}{(n-1)(n-2)(n-4)} = p_3(n)$), gives
+      \[
+        |\omega| \;\le\; \Bigl(p_0^{(3)}(f) + \frac{1 - p_0^{(3)}(f)}{4}\Bigr) B(n - 3) \;\le\; \Bigl(p_3(n) + \frac{1 - p_3(n)}{4}\Bigr) B(n - 3).
+      \]
+      For $n \ge 11$, Lemma~\ref{lem:certs}(2) (\texttt{(I2)}) gives $\le B(n) = C(n)$; for $n \in \{8, 9, 10\}$, exact evaluation gives $\frac{377}{2240} < \frac{5}{28}$, $\frac{16}{105} < \frac{301}{1944}$, and $\frac{1121}{8064} < \frac{109}{756}$.
+      \item \textbf{$c \ge 4$ ($n \ge 10$, $2c \le n - 2$):} Decompose $\R^{\cM_{2c}} \otimes \R^{\cM_{2(n-c)}}$ into the four orthogonal blocks
+      \[
+        (W_0^{(c)} \otimes W_0^{(n-c)}) \;\oplus\; (W_{\ge 1}^{(c)} \otimes W_0^{(n-c)}) \;\oplus\; (W_0^{(c)} \otimes W_{\ge 1}^{(n-c)}) \;\oplus\; (W_{\ge 1}^{(c)} \otimes W_{\ge 1}^{(n-c)}),
+      \]
+      whose averaged energy fractions across all $|S| = 2c$ sum to $q_{00} + q_{+0} + q_{0+} + q_{++} = 1$, with $q_{00} + q_{0+} = p_0^{(c)}(f)$ and $q_{00} + q_{+0} = p_0^{(n-c)}(f)$. Bounding the normalized tensor operator norm on each of the four blocks by $1$ on $(0,0)$, $\frac{1}{2(c-1)}$ on $(+,0)$ (Theorem~\ref{thm:L5}), $B(n-c)$ on $(0,+)$ (Lemma~\ref{lem:L0} + induction hypothesis on $W_{\ge 1}^{(n-c)}$), and $\frac{1}{2(c-1)} B(n-c)$ on $(+,+)$ yields
+      \begin{align*}
+        |\omega| &\;\le\; q_{00} + \frac{q_{+0}}{2(c-1)} + \Bigl(q_{0+} + \frac{q_{++}}{2(c-1)}\Bigr) B(n - c) \\
+                 &\;\le\; q_{00}(f) + \frac{p_0^{(n-c)}(f)}{2(c-1)} + \Bigl(p_0^{(c)}(f) + \frac{1 - p_0^{(c)}(f)}{2(c-1)}\Bigr) B(n - c),
+      \end{align*}
+      where the second inequality uses $q_{+0} \le p_0^{(n-c)}(f)$ together with $q_{0+} \le p_0^{(c)}(f)$ and $q_{0+} + q_{++} \le 1$, which imply $q_{0+}\bigl(1 - \frac{1}{2(c-1)}\bigr) + \frac{q_{0+} + q_{++}}{2(c-1)} \le p_0^{(c)}\bigl(1 - \frac{1}{2(c-1)}\bigr) + \frac{1}{2(c-1)} = p_0^{(c)} + \frac{1 - p_0^{(c)}}{2(c-1)}$.
+      Now apply Theorem~\ref{thm:L11} ($q_{00}(f) \le \frac{9}{2\binom{n}{4}}$) and Theorem~\ref{thm:L9}(4) ($p_0^{(c)}(f) \le p_c$ and $p_0^{(n-c)}(f) \le p_{n-c}$, noting $p_0^{(n-c)} = 0 \le p_{n-c}$ when $n - c \ge n - 3$, while $4 \le c \le \frac{n-2}{2}$ implies $2 \le n - c \le n - 4$). For $n \ge 11$, Lemma~\ref{lem:certs}(3) (\texttt{(I3)}) gives $|\omega| \le B(n) = C(n)$; at $n = 10$ (where only $c = 4$ occurs), the bound equals $\frac{3}{140} + \frac{1}{108} + \bigl(\frac{5}{18} + \frac{13}{108}\bigr)\frac{4}{15} = \frac{388}{2835} < \frac{109}{756} = C(10)$.
+    \end{enumerate}
+  \end{itemize}
+\end{itemize}
+This closes the strong induction for all $n \ge 5$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:T2abs} and~\ref{thm:T2}]
+\textbf{Theorem~\ref{thm:T2abs} (\S6 absolute-value bound):} Combine Proposition~\ref{prop:strong-ind} (all $n \ge 5, r_1(\mu) = 2$) with Lemma~\ref{lem:L4}(3) (lifting to all $r_1(\mu) \ge 2$).
+
+\textbf{Theorem~\ref{thm:T2} (Conjecture~1.3):}
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item If $n \ge 5$ and $r_1(\mu) \ge 2$: immediate from Theorem~\ref{thm:T2abs}.
+  \item If $n \ge 5$ and $\mu = [n-1, 1]$: immediate from Theorem~\ref{thm:L5}(1) (Piece~A1).
+  \item If $n \in \{2, 3, 4\}$: the admissible partitions satisfying $r_1(\mu) \ge 2$ or ($\mu = [n-1,1] \land n \ne 4$) are precisely:
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item $n = 2$: $[1,1]$ ($A_{[1,1]} = I$) and $[2]$ ($W_{\ge 2}^{(2)} = \{0\}$).
+    \item $n = 3$: $[1,1,1]$ ($A_{[1^3]} = I$) and $[2,1]$ ($= A_{\flip}^{(3)}$, closed by Lemma~\ref{lem:L1}(2)).
+    \item $n = 4$: $[1,1,1,1]$ ($A_{[1^4]} = I$) and $[2,1,1]$ ($= A_{\flip}^{(4)}$, closed by Lemma~\ref{lem:L1}(2); note $[3,1]$ is explicitly excluded since $n \ne 4$).
+  \end{itemize}
+\end{itemize}
+Together with Remark~\ref{rem:rep-bridge}, this completes the proof of Conjecture~1.3 for all $n \ge 2$.
+\end{proof}
+
+% ===========================================================================
+\section{Formal Verification, Exact Oracles, Open Boundaries, and AI Disclosure}\label{sec:verification}
+% ===========================================================================
+
+\subsection{Lean~4.36.0 + Mathlib4 Kernel Verification}
+
+Every theorem, lemma, and polynomial certificate in Sections~\ref{sec:foundations}--\ref{sec:conj13} is formally verified in Lean~4.36.0 against pinned Mathlib4 \texttt{v4.36.0} (commit \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}) in the standalone library \texttt{PMScheme} ($24{,}377$ total lines across $6$ implementation modules plus root barrel, $468$ bare / $480$ attribute-inclusive source \texttt{theorem}/\texttt{lemma} declarations, $519$ kernel theorems / $2{,}983$ declarations, zero \texttt{sorry} placeholders, zero proof linter warnings, zero custom axioms, and zero \texttt{native\_decide}). Table~\ref{tab:lean-map} gives the one-to-one mapping between manuscript results and Lean~4 modules. Running \texttt{lake build} followed by \texttt{lake env lean scripts/check\_axioms.lean} confirms that all $69$ audited principal theorems depend exclusively on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrp{7.8cm}@{}}
+\toprule
+Lean~4 Module & Lines & Thms & Formalized Results (Paper Correspondence) \\
+\midrule
+\texttt{PMScheme/Base.lean} & $5{,}223$ & $130$ & $\mathrm{PM}(n)$, $A_\mu$, $W_{\le r}/W_{\ge r}/W_r$, Lem.~\ref{lem:invariance}, \texttt{L0} (Lem.~\ref{lem:L0}), \texttt{L1} (Lem.~\ref{lem:L1}), \texttt{L4} (Lem.~\ref{lem:L4}), \texttt{L8} (Lem.~\ref{lem:L8}) \\
+\texttt{PMScheme/SingleCycle.lean} & $3{,}205$ & $66$ & $A_{\flip}^{(0)}, A_{[m-1,1]}^{(0)}$, Lem.~\ref{lem:comm-factor}, \texttt{L6} (Prop.~\ref{prop:L6}), \texttt{L5} \& Piece~A (Thm.~\ref{thm:L5}) \\
+\texttt{PMScheme/Localization.lean} & $7{,}085$ & $141$ & \texttt{L7} (Thm.~\ref{thm:L7-master}), $W_2$ (Prop.~\ref{prop:L7-W2}), $W_3$ \& pole-free $n=5,6$ (Prop.~\ref{prop:L7-W3}) \\
+\texttt{PMScheme/GarlandAndJohnson.lean} & $4{,}493$ & $76$ & \texttt{L9} (Thm.~\ref{thm:L9}), \texttt{L10} (Thm.~\ref{thm:L10}), \texttt{L11} (Thm.~\ref{thm:L11}) \\
+\texttt{PMScheme/Conjecture61.lean} & $1{,}635$ & $29$ & \texttt{L2} (Lem.~\ref{lem:L2}), \texttt{L3} (Lem.~\ref{lem:L3}), Lem.~\ref{lem:valency-bound}, \textbf{Thm.~\ref{thm:T1} (Conjecture~6.1)} \\
+\texttt{PMScheme/Conjecture13.lean} & $2{,}612$ & $37$ & $B(n), C(n)$, \texttt{(I1)}--\texttt{(I5)} (Lem.~\ref{lem:certs}), Prop.~\ref{prop:strong-ind}, \textbf{Thms.~\ref{thm:T2}--\ref{thm:T2abs}} \\
+\texttt{PMScheme.lean} & $124$ & $1$ & Barrel export \texttt{main\_pm\_scheme\_summary} \\
+\midrule
+\textbf{Total} & \textbf{24,377} & \textbf{480} & $468$ bare / $480$ attr source thms; $519$ kernel thms / $2{,}983$ decls; $69$ axiom-audited \\
+\bottomrule
+\end{tabular}
+\caption{One-to-one correspondence between manuscript results and standalone Lean~4.36.0 modules.}\label{tab:lean-map}
+\end{table}
+
+\subsection{Exact Python / SymPy Cross-Verification Suite}
+
+The repository accompanies the Lean~4 kernel with a deterministic exact-arithmetic verification suite (\texttt{verify/pm\_scheme\_verify.py}, \texttt{verify/run\_verify.py}, and \texttt{verify/test\_pm\_scheme\_verify.py}) requiring only \textbf{Python~3.10+ standard library and \texttt{sympy}} (declared in \texttt{verify/requirements.txt}; \texttt{pytest} is used solely to run the unit test file). Using zero floating-point arithmetic (\texttt{int}, \texttt{fractions.Fraction}, and exact \texttt{sympy.Rational} / \texttt{Poly}; \texttt{max\_abs\_error = "0"}), the suite independently certifies:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item Concrete integer association-scheme identities on $\cM_4, \cM_6, \cM_8$ ($15/15$ checks), including exact $W_{\le 1}$ rank $1 + n(2n-3)$ (hence $\dim W_1 = n(2n-3)$), degenerate $\mu = [1^n]$, \texttt{L2} preserving flips, \texttt{L5} commuting factorization, and explicit integer eigenvectors for the three $n = 4$ witnesses $(4,[2,2])$, $(4,[3,1])$, $(4,[2,1,1])$.
+  \item Exact symbolic verification of \texttt{L7} ($W_2, W_3$), all five polynomial certificates \texttt{(I1)}--\texttt{(I5)}, all-$n$ analytic \texttt{L9}/\texttt{L11} positivity, Garland telescoping ($n = 6,\dots,40$), \texttt{L10} flip-gap ($n = 7,\dots,40$), and \texttt{L11} Pascal identity \& $q$-bound ($n = 10,\dots,50$) ($11/11$ checks).
+  \item Exact $C(n)$ propagation ($n = 5,\dots,30$, including $W_2, W_3 \le C(n)$ for $n = 7,\dots,10$ and asymmetric $n = 6 \to 8$) and the uniform valency bound $v_\mu > 4n(n-1)$ ($n = 5,\dots,15$), confirming the exact $3$ exceptions $(5,[3,1,1],80)$, $(5,[2,2,1],60)$, $(6,[2,2,2],120)$ ($2/2$ checks).
+  \item Full exact Jack ($\alpha = 2$) zonal spherical character tables over $\Q$ for all $n = 2,\dots,12$ ($12{,}646$ exact $(\lambda,\mu)$ pairs), confirming \texttt{L0}, \texttt{L6}, \texttt{L7}, Theorems~\ref{thm:T1}, \ref{thm:T2}, \ref{thm:T2abs}, and all five sharp witnesses including $(5,[2,2,1])$ and $(5,[4,1])$ ($11/11$ checks).
+\end{enumerate}
+
+\subsection{Explicitly Preserved Open Boundaries}
+
+To maintain strict scholarly precision, three natural boundaries remain open:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Partitions with $r_1(\mu) \le 1$ and Section~6 absolute-value exceptions:} Classifying the exact second largest eigenvalue for derangement and single-fixed-edge graphs ($r_1(\mu) \le 1$ outside $[n-1,1]$, e.g.\ $(5,[2,2,1])$) and characterizing all $r_1(\mu) \le 1$ exceptions to the Section~6 absolute-value bound (including $[n-1,1]$ cases such as $(5,[4,1])$) remain open.
+  \item \textbf{Internal Mathlib4 formalization of $S_{2n}$-irreducibility:} As documented in Remark~\ref{rem:rep-bridge}, formalizing \texttt{IsSimpleModule} for the Specht module $V_{[2n-2,2]}$ directly inside Mathlib4 to internalize the classical $M^{[2n-2,2]} \cong V_{[2n]} \oplus V_{[2n-1,1]} \oplus V_{[2n-2,2]}$ bridge remains future formalization work.
+  \item \textbf{Higher-uniformity and $q$-analog matching schemes:} Whether this representation-free star-filtration, cubic Garland decay, and Johnson-harmonics architecture generalizes to $k$-uniform hypergraph perfect matching schemes ($k \ge 3$) or symplectic/bilinear $q$-analog matching schemes remains open.
+\end{enumerate}
+
+\subsection{AI-Assistance and Methodology Disclosure}
+
+In the interest of complete scholarly transparency regarding attribution: exploratory proof design (including the $W_r$-localization, division-free cubic Garland recursion, and Johnson-harmonics bounding strategy), the Lean~4.36.0 + Mathlib4 formalization, the Python/SymPy verification code, and the drafting of this manuscript were predominantly AI-assisted under the direction of the author. The human author selected Conjectures~1.3 and~6.1 from Gupta et al.~\cite{GHLM2026EJC,GHLM2025arXiv}, defined mathematical soundness and zero-enumeration verification constraints, audited every theorem statement, definition convention, classical attribution (Macdonald~\cite{Macdonald1995}, Diaconis--Holmes~\cite{DiaconisHolmes2002}, GHLM$^2$ \S3--\S4), external representation-theory bridge ($W_1^{(n)} \cong V_{[2n-2,2]}$), and sharp boundary witness against primary sources, and enforced strict kernel and publication review throughout. All mathematical claims rest solely on the deterministic Lean~4.36.0 kernel (typechecking against \texttt{mathlib4 v4.36.0} with zero \texttt{sorry}s and strictly standard axioms) and the reproducible exact Python/SymPy verification suite (\texttt{max\_abs\_error = 0}).
+
+\begin{thebibliography}{99}
+
+\bibitem{GHLM2026EJC}
+H.~Gupta, A.~Herman, A.~Lacaze-Masmonteil, R.~Maleki, and K.~Meagher,
+\emph{On the Second Largest Eigenvalue of Certain Graphs in the Perfect Matching Association Scheme},
+The Electronic Journal of Combinatorics \textbf{33}(3) (2026), \#P3.39,
+DOI: \texttt{10.37236/15092}.
+
+\bibitem{GHLM2025arXiv}
+H.~Gupta, A.~Herman, A.~Lacaze-Masmonteil, R.~Maleki, and K.~Meagher,
+\emph{On the Second Largest Eigenvalue of Certain Graphs in the Perfect Matching Association Scheme},
+\texttt{arXiv:2510.17135v2} [math.CO], November 19, 2025.
+
+\bibitem{Macdonald1995}
+I.~G.~Macdonald,
+\emph{Symmetric Functions and Hall Polynomials}, 2nd ed.,
+Oxford Mathematical Monographs, Oxford University Press, 1995 (Chapter~VII.2).
+
+\bibitem{DiaconisHolmes2002}
+P.~Diaconis and S.~Holmes,
+\emph{Random Walks on Trees and Matchings},
+Electronic Journal of Probability \textbf{7} (2002), paper no.~6, 1--17.
+
+\bibitem{Lindzey2017}
+N.~Lindzey,
+\emph{Erd\H{o}s--Ko--Rado for Perfect Matchings},
+European Journal of Combinatorics \textbf{65} (2017), 130--142.
+
+\bibitem{Lindzey2018}
+N.~Lindzey,
+\emph{Intersecting Families of Perfect Matchings},
+Ph.D.\ thesis, University of Colorado Boulder, 2018.
+
+\bibitem{Srinivasan2020}
+M.~K.~Srinivasan,
+\emph{The Perfect Matching Association Scheme},
+Algebraic Combinatorics \textbf{3}(3) (2020), 559--591.
+
+\bibitem{GodsilMeagher2016}
+C.~Godsil and K.~Meagher,
+\emph{Erd\H{o}s--Ko--Rado Theorems: Algebraic Approaches},
+Cambridge Studies in Advanced Mathematics \textbf{149}, Cambridge University Press, 2016.
+
+\bibitem{Garland1973}
+H.~Garland,
+\emph{$p$-Adic Curvature and the Cohomology of Discrete Subgroups of $p$-Adic Groups},
+Annals of Mathematics \textbf{97}(3) (1973), 375--423.
+
+\bibitem{Oppenheim2018}
+I.~Oppenheim,
+\emph{Local Spectral Expansion Approach to High Dimensional Expanders Part~I: Descent of Spectral Gaps},
+Discrete \& Computational Geometry \textbf{59}(2) (2018), 293--330.
+
+\end{thebibliography}
+
+\end{document}

@@ -13,7 +13,7 @@ Formally verified in **Lean 4.36.0 + Mathlib4** (`24,377` total lines across `6`
 
 - **Repository:** [`kpcpark/pm-scheme-eigenvalues`](https://github.com/kpcpark/pm-scheme-eigenvalues)
 - **Concept DOI (all versions):** [`10.5281/zenodo.24773722`](https://doi.org/10.5281/zenodo.24773722)
-- **Version DOI (`v1.0.0`):** [`10.5281/zenodo.24773723`](https://doi.org/10.5281/zenodo.24773723)
+- **Version DOI (`v1.0.1`):** [`10.5281/zenodo.24777887`](https://doi.org/10.5281/zenodo.24777887)
 
 ---
 
@@ -32,7 +32,7 @@ Using **zero representation theory** (no Jack polynomials or zonal spherical cha
      $`\langle f, A_\mu f \rangle \le v_\mu \, \omega^{[n-1,1]}(\mu) \, \|f\|^2`$, where $`\omega^{[n-1,1]}(\mu) = \frac{(2n-1)r_1(\mu) - n}{2n(n-1)}`$.
    - Because $`A_\mu`$ is symmetric and preserves the orthogonal decomposition $`\mathbb{R}^{\mathcal{M}_{2n}} = W_0^{(n)} \oplus W_1^{(n)} \oplus W_{\ge 2}^{(n)}`$ (`A_op_isSymmetric`, `A_op_mapsTo_W_*`, `W_le_zero_eq_span_ones`, and `A_op_onesPM`, private in `PMScheme/Conjecture13.lean`), with $`A_\mu \mathbf{1} = v_\mu \mathbf{1}`$ and $`A_\mu|_{W_1^{(n)}} = v_\mu \omega^{[n-1,1]}(\mu) I`$, the second largest eigenvalue of $`A_\mu`$ is unconditionally attained on the $n(2n-3)$-dimensional eigenspace $`W_1^{(n)} \cong V_{[2n-2,2]}`$ (including the degenerate equality $`\lambda_1 = \lambda_2 = 1`$ for $`\mu = [1^n]`$, matching Conjecture 1.3 verbatim).
 
-3. **Novel Theorem T2-Abs — Section 6 Absolute-Value Bound (`theorem_T2_sec6_abs_value`, $\forall n \ge 5, r_1(\mu) \ge 2$):**
+3. **Novel Theorem T2-Abs — Section 6 Absolute-Value Bound (`theorem_T2_sec6_abs_value`, $`\forall n \ge 5, r_1(\mu) \ge 2`$):**
    - For every integer $n \ge 5$, every partition $`\mu \vdash n`$ with $`r_1(\mu) \ge 2`$, and every $`f \in W_{\ge 2}^{(n)}`$,
      $`\lvert \langle f, A_\mu f \rangle \rvert \le v_\mu \, \omega^{[n-1,1]}(\mu) \, \|f\|^2`$.
    - Proved by strong induction on $n \ge 5$ combining 1-part peeling (`L4`), commuting vertex-0 single-cycle factorization (`L5`, `L6`), $`W_r`$-poset Möbius localization (`L7` with certificates `(I4)`–`(I5)`), subset averaging (`L8`), division-free cubic Garland decay (`L9`), the uniform $`W_{\ge 4}`$ flip gap (`L10`), Johnson harmonics (`L11`), and explicit positive polynomial certificates `(I1)`–`(I3)`.
@@ -77,7 +77,7 @@ Using **zero representation theory** (no Jack polynomials or zonal spherical cha
 | `scripts/check_axioms.lean` | 90 | — | `#print axioms` audit over 69 principal theorems |
 | `verify/pm_scheme_verify.py` | 1,184 | — | Exact Python 3.10+ stdlib + SymPy verifier (`12,646` zonal pairs, 5 sharp witnesses) |
 | `verify/run_verify.py` & `verify/test_pm_scheme_verify.py` | 231 | — | Standalone CLI runner, `requirements.txt`, and 7 `pytest` suites (`max_abs_error = 0`) |
-| `paper/Main.tex` | 1,132 | — | Self-contained full-proof manuscript with classical attributions, AI disclosure, & open boundaries |
+| `paper/Main.tex` | 1,156 | — | Self-contained full-proof manuscript with classical attributions, AI disclosure, & open boundaries |
 
 *(Total standalone Lean 4.36.0 library: `24,377` lines across 6 implementation modules plus barrel entry `PMScheme.lean`, `468` bare / `480` attribute-inclusive source `theorem`/`lemma` declarations, `519` kernel theorems / `2,983` declarations in independent namespace `PMScheme`.)*
 
@@ -120,7 +120,7 @@ In the interest of complete scholarly transparency regarding attribution: explor
 
 - **Repository:** `https://github.com/kpcpark/pm-scheme-eigenvalues`
 - **Concept DOI (all versions):** `https://doi.org/10.5281/zenodo.24773722`
-- **Version DOI (`v1.0.0`):** `https://doi.org/10.5281/zenodo.24773723`
+- **Version DOI (`v1.0.1`):** `https://doi.org/10.5281/zenodo.24777887`
 - **Primary Open-Problem Source:**
   - Himanshu Gupta, Allen Herman, Alice Lacaze-Masmonteil, Roghayeh Maleki, and Karen Meagher, *On the Second Largest Eigenvalue of Certain Graphs in the Perfect Matching Association Scheme*, *The Electronic Journal of Combinatorics* **33**(3) (2026), **#P3.39**, DOI `10.37236/15092`, `arXiv:2510.17135v2` (Conjecture 1.3, Conjecture 6.1, and Section 6).
 
@@ -130,7 +130,7 @@ In the interest of complete scholarly transparency regarding attribution: explor
   title        = {Elementary Resolution of Conjectures 1.3 and 6.1 for the Perfect Matching Association Scheme},
   year         = {2026},
   howpublished = {Zenodo preprint and Lean 4 formalization},
-  doi          = {10.5281/zenodo.24773723},
-  url          = {https://doi.org/10.5281/zenodo.24773723}
+  doi          = {10.5281/zenodo.24777887},
+  url          = {https://doi.org/10.5281/zenodo.24777887}
 }
 ```

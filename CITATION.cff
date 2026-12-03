@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this Lean 4 formalization, exact Python/SymPy verifier, or manuscript, please cite it using these metadata."
 type: software
 title: "Elementary Resolution of Conjectures 1.3 and 6.1 for the Perfect Matching Association Scheme"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-03"
-doi: "10.5281/zenodo.24773723"
+doi: "10.5281/zenodo.24777887"
 authors:
   - family-names: "Lee"
     given-names: "Yoon-Jong"

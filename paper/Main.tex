@@ -2,6 +2,7 @@
 
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{hyperref}
@@ -40,7 +41,7 @@
 \title{Elementary Resolution of Conjectures 1.3 and 6.1\\for the Perfect Matching Association Scheme}
 
 \author{
-  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}. Standalone Lean~4.36.0 + Mathlib4 formalization and exact Python/SymPy verification suite available at \url{https://github.com/kpcpark/pm-scheme-eigenvalues} (archival DOI: \url{https://doi.org/10.5281/zenodo.24773723}).} \\
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}. Standalone Lean~4.36.0 + Mathlib4 formalization and exact Python/SymPy verification suite available at \url{https://github.com/kpcpark/pm-scheme-eigenvalues} (archival DOI: \url{https://doi.org/10.5281/zenodo.24777887}).} \\
   \small Independent Researcher
 }
 
@@ -63,10 +64,10 @@ We completely resolve both conjectures, together with the Section~6 absolute-val
   \[
     \ip{f}{A_\mu f} \;\le\; v_\mu\,\omega^{[n-1,1]}(\mu)\,\norm{f}^2, \qquad \omega^{[n-1,1]}(\mu) := \frac{(2n-1)r_1(\mu) - n}{2n(n-1)},
   \]
-  so the second largest eigenvalue of $A_\mu$ is unconditionally attained on the $n(2n-3)$-dimensional eigenspace $W_1^{(n)} \cong V_{[2n-2,2]}$ (with degenerate equality $\lambda_1 = \lambda_2 = 1$ for $\mu = [1^n]$).
+  so the second largest eigenvalue of $A_\mu$ is unconditionally attained on the eigenspace $W_1^{(n)} \cong V_{[2n-2,2]}$ of dimension $n(2n-3)$ (with degenerate equality $\lambda_1 = \lambda_2 = 1$ for $\mu = [1^n]$).
   \item \textbf{Section~6 Absolute-Value Bound (Theorem~\ref{thm:T2abs}):} For every $n \ge 5$, every $\mu \vdash n$ with $r_1(\mu) \ge 2$, and every $f \in W_{\ge 2}^{(n)}$, $\lvert \ip{f}{A_\mu f} \rvert \le v_\mu\,\omega^{[n-1,1]}(\mu)\,\norm{f}^2$.
 \end{enumerate}
-Every hypothesis is sharp, witnessed by five exact counterexamples: $(4,[2,2])$, $(4,[3,1])$, $(4,[2,1,1])$, $(5,[2,2,1])$, and $(5,[4,1])$. Classical companion formulas of Macdonald (Ch.~VII.2) and Diaconis--Holmes (2002) are proved self-containedly and explicitly separated from the novel theorems. The entire proof is formally verified in Lean~4.36.0 + Mathlib4 ($24{,}377$ lines across $6$ modules plus barrel entry, $468$ bare / $480$ attribute-inclusive source theorems/lemmas, $519$ kernel theorems / $2{,}983$ declarations, $69$ audited principal theorems depending strictly on standard axioms, zero \texttt{sorry}s, zero warnings), alongside an exact Python~3.10+ stdlib + SymPy verification suite certifying $12{,}646$ exact Jack zonal pairs for $n = 2,\dots,12$ and all five sharp boundary witnesses (\texttt{max\_abs\_error = 0}).
+Every hypothesis is sharp, as witnessed by five exact counterexamples: $(4,[2,2])$, $(4,[3,1])$, $(4,[2,1,1])$, $(5,[2,2,1])$, and $(5,[4,1])$. Classical companion formulas of Macdonald (Ch.~VII.2) and Diaconis--Holmes (2002) are proved self-containedly and explicitly separated from the novel theorems. The entire proof is formally verified in Lean~4.36.0 + Mathlib4 ($24{,}377$ lines across $6$ modules plus barrel entry, $468$ bare / $480$ attribute-inclusive source theorems/lemmas, $519$ kernel theorems / $2{,}983$ declarations, $69$ audited principal theorems depending strictly on standard axioms, zero \texttt{sorry}s, zero warnings). An accompanying exact Python~3.10+ stdlib + SymPy verification suite certifies $12{,}646$ exact Jack zonal pairs for $n = 2,\dots,12$ and all five sharp boundary witnesses with zero error (\texttt{max\_abs\_error = 0}).
 \end{abstract}
 
 \section{Introduction, Main Results, and Sharpness}\label{sec:intro}
@@ -190,7 +191,7 @@ An $r$-edge partial matching $E \in M_r$ is modeled as an involution $\rho \in S
 \[
   W_{\le 0}^{(n)} \subseteq W_{\le 1}^{(n)} \subseteq \dots \subseteq W_{\le n-1}^{(n)} = \R^{\cM_{2n}}
 \]
-(since any $(n-1)$-matching uniquely determines the remaining $n$-th edge). Thus $\R^{\cM_{2n}} = \bigoplus_{r=0}^{n-1} W_r^{(n)}$ orthogonally.
+(since an $(n-1)$-matching uniquely determines the $n$-th edge), yielding the orthogonal decomposition $\R^{\cM_{2n}} = \bigoplus_{r=0}^{n-1} W_r^{(n)}$.
 
 \begin{lemma}[$A_\mu$-Invariance of the Star Filtration]\label{lem:invariance}
 For every $n \ge 1$, every $0 \le r \le n$, and every $\mu \vdash n$, the operator $A_\mu$ preserves $W_{\le r}^{(n)}$, $W_{\ge r}^{(n)}$, and $W_r^{(n)}$.
@@ -286,13 +287,17 @@ Summing over all $v \in [2n]$ and $u \ne v$, each matching $M$ belongs to exactl
 \end{proof}
 
 \begin{lemma}[\texttt{L4}: One-Part Peeling and $r_1(\mu) \ge 3 \to r_1(\mu) = 2$ Reduction]\label{lem:L4}
+\leavevmode
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-  \item \textbf{Bilinear peeling identity:} Let $n \ge 1$ and $\mu = \tilde{\mu} \cup \{1\} \vdash n$ with $r_1(\mu) \ge 1$. For all $g, f \in \R^{\cM_{2n}}$,
+  \item \textbf{Bilinear peeling identity:} Let $n \ge 1$ and $\mu = \tilde{\mu} \cup \{1\} \vdash n$ ($r_1(\mu) \ge 1$). For all $g, f \in \R^{\cM_{2n}}$,
   \[
     r_1(\mu)\,\ip{g}{A_\mu^{(n)} f} \;=\; \sum_{e \in M_1} \ip{g|_{B_e}}{A_{\tilde{\mu}}^{(n-1)} f|_{B_e}},
   \]
   and $r_1(\mu) v_\mu = n v_{\tilde{\mu}}$. Moreover, if $f \in W_{\ge k+1}^{(n)}$ ($k \ge 1$), then $f|_{B_e} \in W_{\ge k}^{(n-1)}$ for every $e \in M_1$.
-  \item \textbf{Direct flip absolute-value bound:} For all $n \ge 5$ and $f \in W_{\ge 2}^{(n)}$, $|\ip{f}{A_{[2,1^{n-2}]} f}| \le v_{\flip}\,\omega^{[n-1,1]}([2,1^{n-2}])\,\norm{f}^2$.
+  \item \textbf{Direct flip absolute-value bound:} For all $n \ge 5$ and $f \in W_{\ge 2}^{(n)}$,
+  \[
+    \bigl|\ip{f}{A_{[2,1^{n-2}]} f}\bigr| \;\le\; v_{\flip}\,\omega^{[n-1,1]}([2,1^{n-2}])\,\norm{f}^2.
+  \]
   \item \textbf{Reduction to $r_1 = 2$:} Suppose that for all $m \ge 5$, all $\nu \vdash m$ with $r_1(\nu) = 2$, and all $g \in W_{\ge 2}^{(m)}$, $|\ip{g}{A_\nu g}| \le v_\nu \omega^{[m-1,1]}(\nu) \norm{g}^2$. Then the same inequality holds for all $n \ge 5$, all $\mu \vdash n$ with $r_1(\mu) \ge 2$, and all $f \in W_{\ge 2}^{(n)}$.
 \end{enumerate}
 \end{lemma}
@@ -445,7 +450,7 @@ We now prove the single-cycle bounds by induction on $m \ge 2$. On $W_1^{(m)}$, 
   \item \textbf{$m = 2$:} $W_{\ge 2}^{(2)} = \{0\}$; on $W_1^{(2)}$, $\omega = -1/2$.
   \item \textbf{$m = 3$:} $W_{\ge 2}^{(3)} = W_2^{(3)}$; Proposition~\ref{prop:L6} gives $\omega = (-1/2)^2 = 1/4$.
   \item \textbf{$m = 4$:} $W_{\ge 2}^{(4)} = W_2^{(4)} \oplus W_3^{(4)}$. On $W_3^{(4)}$, Proposition~\ref{prop:L6} gives $\omega = (-1/2)^3 = -1/8 \in [-1/6, 1/12]$. On $W_2^{(4)}$, every $E \in M_2^{\mathrm{in}}$ has the form $\{\{0,u\},\{a,b\}\}$, so its $2$ neighbors in $A_{\mathrm{in}}$ are $\{\{0,a\},\{u,b\}\}$ and $\{\{0,b\},\{u,a\}\}$; thus $A_{\mathrm{in}}$ is a disjoint union of $K_3$'s, yielding $-I + A_{\mathrm{in}} \succeq -2I$ and $-I + A_{\mathrm{in}} \preceq I$, while on $M_2^{\mathrm{out}}$ the diagonal block is $2(4-1-2)I = 2I$. Therefore every eigenvalue of $A_{\flip}^{(0)}|_{W_2^{(4)}}$ lies in $[-2, 2]$, i.e., $\tilde{\alpha} \in [-1/3, 1/3]$ for $A_{\flip}^{(0)}/6$. Moreover, $A_{[3,1]}^{(0)}$ preserves $W_3^{(4)}$ (as each star slice $f|_{B_{\{0,u\}}} \in W_2^{(3)}$ is an eigenvector of $A_{[3]}^{(3)}$ with eigenvalue $+v_{[3]}/4$ by Proposition~\ref{prop:L6}), hence by symmetry and $W_{\ge 2}^{(4)}$-invariance it also preserves $W_2^{(4)} = W_{\ge 2}^{(4)} \cap (W_3^{(4)})^\perp$ (formalized as \texttt{A\_sub0\_mapsTo\_W\_layer\_4\_2}). Thus $A_{\flip}^{(0)}$ and $A_{[3,1]}^{(0)}$ are commuting symmetric operators on $W_2^{(4)}$; since $\|A_{[3,1]}^{(0)}/v_{[3]}|_{W_{\ge 2}^{(4)}}\|_{\op} \le 1/4$ (from $m = 3$ on each star slice $B_{\{0,u\}}$), every joint eigenvalue on $W_2^{(4)}$ satisfies $|\tilde{\alpha}\tilde{\beta}| \le \frac{1}{3}\cdot\frac{1}{4} = \frac{1}{12} < \frac{1}{6}$ (equivalently, Proposition~\ref{prop:L7-W2} directly evaluates $W_2^{(4)}$ to $\{-1/24, 1/12\}$). Hence on all of $W_{\ge 2}^{(4)}$, $\omega \in [-1/6, 1/12]$.
-  \item \textbf{$m \ge 5$:} Both $A_{\flip}^{(0)}$ and $A_{[m-1,1]}^{(0)}$ are commuting symmetric operators preserving $W_{\ge 2}^{(m)}$ (Lemma~\ref{lem:comm-factor}), hence admit a simultaneous orthonormal eigenbasis on $W_{\ge 2}^{(m)}$. For any joint eigenvector $f \in W_{\ge 2}^{(m)}$ with normalized eigenvalues $\tilde{\alpha} \in [-1/2, \frac{m-3}{m-1}]$ (by Lemma~\ref{lem:comm-factor}(2) and~\eqref{eq:Aflip0-ub}) and $\tilde{\beta}$: because each star slice $f|_{B_{\{0,u\}}}$ lies in $W_{\ge 1}^{(m-1)}$, the induction hypothesis at $m - 1$ gives $-\frac{1}{2(m-2)} \le \tilde{\beta} \le U(m-1)$. Checking the four sign corners of $\tilde{\alpha}\tilde{\beta}$:
+  \item \textbf{$m \ge 5$:} Both $A_{\flip}^{(0)}$ and $A_{[m-1,1]}^{(0)}$ are commuting symmetric operators on $W_{\ge 2}^{(m)}$ (Lemma~\ref{lem:comm-factor}), hence admit a simultaneous orthonormal eigenbasis on $W_{\ge 2}^{(m)}$. For any joint eigenvector $f \in W_{\ge 2}^{(m)}$ with normalized eigenvalues $\tilde{\alpha} \in [-1/2, (m-3)/(m-1)]$ (by Lemma~\ref{lem:comm-factor}(2) and~\eqref{eq:Aflip0-ub}) and $\tilde{\beta}$, each star slice $f|_{B_{\{0,u\}}}$ lies in $W_{\ge 1}^{(m-1)}$, so the induction hypothesis at $m - 1$ gives $-\tfrac{1}{2(m-2)} \le \tilde{\beta} \le U(m-1)$. Checking the four sign corners of $\tilde{\alpha}\tilde{\beta}$:
   \begin{align*}
     \tilde{\alpha}\tilde{\beta} &\;\ge\; \min\Bigl\{\Bigl(-\frac{1}{2}\Bigr)U(m-1),\; \frac{m-3}{m-1}\Bigl(-\frac{1}{2(m-2)}\Bigr)\Bigr\} \;\ge\; -\frac{1}{2(m-1)}, \\
     \tilde{\alpha}\tilde{\beta} &\;\le\; \max\Bigl\{\Bigl(-\frac{1}{2}\Bigr)\Bigl(-\frac{1}{2(m-2)}\Bigr),\; \frac{m-3}{m-1}\,U(m-1)\Bigr\} \;=\; \frac{1}{4(m-2)},
@@ -461,18 +466,18 @@ This completes the induction. Finally, for the three Piece~A corollaries on $f \
 \end{proof}
 
 % ===========================================================================
-\section{Master $W_r$-Localization and Exact $W_2, W_3$ Eigenvalues}\label{sec:localization}
+\section{Master \texorpdfstring{$W_r$}{W\_r}-Localization and Exact \texorpdfstring{$W_2, W_3$}{W\_2, W\_3} Eigenvalues}\label{sec:localization}
 % ===========================================================================
 
 \begin{theorem}[\texttt{L7}: Master $W_r$-Localization via Poset M\"obius Inversion]\label{thm:L7-master}
-Let $0 \le r \le n$, $\mu \vdash n$, and $f \in W_{\ge r}^{(n)} = \ker N_{r-1}$. For any $E \in M_r$ with vertex support $S = \supp(E)$ ($|S| = 2r$), let $\mathrm{Match}(S)$ be the set of all partial matchings on $S$, and $\cM(S) \subset \mathrm{Match}(S)$ the set of all perfect matchings on $S$ ($|\cM(S)| = (2r-1)!!$). For $F \in \mathrm{Match}(S)$ of size $k = |F| \le r$, define the fiber count
+Let $0 \le r \le n$, $\mu \vdash n$, and $f \in W_{\ge r}^{(n)}$ (with $W_{\ge 0}^{(n)} = \R^{\cM_{2n}}$, and $W_{\ge r}^{(n)} = \ker N_{r-1}$ for $1 \le r \le n$). For any $E \in M_r$ with vertex support $S = \supp(E)$ ($|S| = 2r$), let $\mathrm{Match}(S)$ be the set of all partial matchings on $S$, and $\cM(S) \subset \mathrm{Match}(S)$ the set of all perfect matchings on $S$ ($|\cM(S)| = (2r-1)!!$). For $F \in \mathrm{Match}(S)$ of size $k = |F| \le r$, define the fiber count
 \[
   c_\mu(E, F) \;:=\; \begin{cases}
-    \#\{M_1 \in B_E \mid M_1 \sim_\mu M_2\} & \text{for any } M_2 \in \cM_{2n} \text{ with } M_2 \cap E(S) = F, \text{ if such } M_2 \text{ exists,} \\
-    0 & \text{if no } M_2 \in \cM_{2n} \text{ satisfies } M_2 \cap E(S) = F.
+    \#\{M_1 \in B_E \mid M_1 \sim_\mu M_2\} & \text{if some } M_2 \in \cM_{2n} \text{ has } M_2 \cap E(S) = F, \\
+    0 & \text{otherwise,}
   \end{cases}
 \]
-Then $c_\mu(E, F)$ is well-defined and
+evaluated at any choice of such $M_2 \in \cM_{2n}$. Then $c_\mu(E, F)$ is well-defined and
 \begin{equation}\label{eq:L7-master}
   (N_r A_\mu f)(E) \;=\; \sum_{G \in \cM(S)} \Biggl(\sum_{\substack{F \in \mathrm{Match}(S) \\ F \subseteq G}} (-1)^{r - |F|}\, c_\mu(E, F)\Biggr) (N_r f)(G).
 \end{equation}
@@ -486,10 +491,14 @@ As established in Lemma~\ref{lem:invariance}, $\#\{M_1 \in B_E \mid M_1 \sim_\mu
   &\;=\; \sum_{F \in \mathrm{Match}(S)} c_\mu(E, F) \sum_{\substack{F' \in \mathrm{Match}(S) \\ F' \supseteq F}} (-1)^{|F'| - |F|} \sum_{M_2 \supseteq F'} f(M_2) \\
   &\;=\; \sum_{F' \in \mathrm{Match}(S)} \Biggl(\sum_{F \subseteq F'} (-1)^{|F'| - |F|}\,c_\mu(E, F)\Biggr) (N_{|F'|} f)(F').
 \end{align*}
-Since $f \in W_{\ge r}^{(n)} = \ker N_{r-1}$ implies $(N_k f)(F') = 0$ for every $F'$ of size $k < r$ (as $W_{\le k}^{(n)} \subseteq W_{\le r-1}^{(n)}$), every term with $|F'| < r$ vanishes identically, leaving only $G = F' \in \cM(S)$ ($|G| = r$) and yielding~\eqref{eq:L7-master}.
+Since $f \in W_{\ge r}^{(n)}$ implies $(N_k f)(F') = 0$ for every $F'$ of size $k < r$ (vacuously for $r = 0$, and via $W_{\le k}^{(n)} \subseteq W_{\le r-1}^{(n)}$ and $f \in \ker N_{r-1}$ for $1 \le r \le n$), every term with $|F'| < r$ vanishes identically, leaving only $G = F' \in \cM(S)$ ($|G| = r$) and yielding~\eqref{eq:L7-master}.
 \end{proof}
 
-Notice the remarkable power of~\eqref{eq:L7-master}: for fixed $S$ of size $2r$, the coefficient $\tilde{c}_\mu(E, G) := \sum_{F \subseteq G} (-1)^{r-|F|} c_\mu(E, F)$ depends ONLY on the cycle partition of $E \cup G$ inside $\cM(S)$, so the localized operator acts on $\R^{\cM(S)}$ as an element of the tiny $(2r)$-vertex Bose--Mesner algebra $\cA_{2r}$!
+Notice the remarkable power of~\eqref{eq:L7-master}: for fixed $S$ of size $2r$, the localized coefficient
+\[
+  \tilde{c}_\mu(E, G) \;:=\; \sum_{F \subseteq G} (-1)^{r-|F|} c_\mu(E, F)
+\]
+depends ONLY on the cycle partition of $E \cup G$ inside $\cM(S)$, so the localized operator acts on $\R^{\cM(S)}$ as an element of the tiny $(2r)$-vertex Bose--Mesner algebra $\cA_{2r}$!
 
 \begin{proposition}[Exact $W_2^{(n)}$ Eigenvalues and Certificate \texttt{(I4)}]\label{prop:L7-W2}
 Let $n \ge 4$ and $\mu \vdash n$ with $r_1 = r_1(\mu)$, $r_2 = r_2(\mu)$. Every eigenvalue of $A_\mu$ on $W_2^{(n)}$ equals either $v_\mu\,\omega^{[n-2,2]}(\mu)$ or $v_\mu\,\omega^{[n-2,1,1]}(\mu)$, where
@@ -523,16 +532,16 @@ The symmetric $3 \times 3$ matrix $\tilde{c}_{\mathrm{id}} I_3 + \tilde{c}_{\mat
 
 For \texttt{(I4)}: set $r_1 = 2$ and observe that both $\omega^{[n-2,2]}$ and $\omega^{[n-2,1,1]}$ are \emph{affine functions} of $r_2 \in [0, \frac{n-2}{2}]$. Thus $|\omega| \le B(n)$ holds for all admissible $r_2$ iff $B(n) \pm \omega \ge 0$ at both endpoints $r_2 = 0$ and $r_2 = \frac{n-2}{2}$. Setting $n = k + 6$ ($k \ge 0$) and clearing the positive common denominators $4n(n-1)(n-2)(n-3)$ (for $\omega^{[n-2,2]}$) and $2n(n-1)(n-2)$ (for $\omega^{[n-2,1,1]}$) yields eight univariate polynomials in $k$ with strictly positive coefficients:
 \begin{align*}
-  r_2 = 0:\quad
-  & B - \omega^{[n-2,2]}:\; 6k^3 + 75k^2 + 309k + 420 > 0, &
-    B + \omega^{[n-2,2]}:\;& 6k^3 + 73k^2 + 283k + 348 > 0, \\
-  & B - \omega^{[n-2,1,1]}:\; 3k^2 + 27k + 60 > 0, &
-    B + \omega^{[n-2,1,1]}:\;& 3k^2 + 29k + 68 > 0, \\
-  r_2 = \tfrac{n-2}{2}:\quad
-  & B - \omega^{[n-2,2]}:\; 2k^3 + 27k^2 + 118k + 168 > 0, &
-    B + \omega^{[n-2,2]}:\;& 10k^3 + 121k^2 + 474k + 600 > 0, \\
-  & B - \omega^{[n-2,1,1]}:\; 4k^2 + 36k + 80 > 0, &
-    B + \omega^{[n-2,1,1]}:\;& 2k^2 + 20k + 48 > 0. \qedhere
+  \intertext{\emph{Endpoint $r_2 = 0$:}}
+  B - \omega^{[n-2,2]}:\;& 6k^3 + 75k^2 + 309k + 420 > 0, &
+  B + \omega^{[n-2,2]}:\;& 6k^3 + 73k^2 + 283k + 348 > 0, \\
+  B - \omega^{[n-2,1,1]}:\;& 3k^2 + 27k + 60 > 0, &
+  B + \omega^{[n-2,1,1]}:\;& 3k^2 + 29k + 68 > 0, \\
+  \intertext{\emph{Endpoint $r_2 = (n-2)/2$:}}
+  B - \omega^{[n-2,2]}:\;& 2k^3 + 27k^2 + 118k + 168 > 0, &
+  B + \omega^{[n-2,2]}:\;& 10k^3 + 121k^2 + 474k + 600 > 0, \\
+  B - \omega^{[n-2,1,1]}:\;& 4k^2 + 36k + 80 > 0, &
+  B + \omega^{[n-2,1,1]}:\;& 2k^2 + 20k + 48 > 0. \qedhere
 \end{align*}
 \end{proof}
 
@@ -562,7 +571,7 @@ Let $n \ge 5$ and $\mu \vdash n$ with $r_k := r_k(\mu)$.
   \item Size $1$ ($15$ matchings): $3$ of type $1a$ ($1$ edge of $E$), $12$ of type $1b$ ($1$ non-$E$ edge).
   \item Size $0$ ($1$ matching): $1$ of type $0$ ($F = \emptyset$).
 \end{itemize}
-By direct cycle-edge counting (for size $3$ and size $2$) and marginal inclusion-exclusion from Lemma~\ref{lem:L0}(1) (requiring $\sum_{F \ni e} P_F = r_1/n$ for $e \in E$ and $(n-r_1)/(2n(n-1))$ for $e \notin E$) plus total probability $1$, the $10$ exact single-matching probabilities $P_{\mathrm{type}} = \Pr[M_2 \cap E(S) = F]$ are:
+By direct cycle-edge counting (for size $3$ and size $2$), marginal inclusion-exclusion from Lemma~\ref{lem:L0}(1) (requiring $\sum_{F \ni e} P_F = r_1/n$ for $e \in E$ and $\frac{n-r_1}{2n(n-1)}$ for $e \notin E$), and total probability $1$, the $10$ exact single-matching probabilities $P_{\mathrm{type}} = \Pr[M_2 \cap E(S) = F]$ are:
 \begin{align*}
   P_{3a} &= \frac{r_1(r_1-1)(r_1-2)}{n(n-1)(n-2)}, &
   P_{3b} &= \frac{r_1 r_2}{n(n-1)(n-2)}, \\
@@ -607,7 +616,7 @@ because $|S^c| = 4$ so every matching of $S^c$ is a $2$-matching in $M_2$! Thus 
 \end{proof}
 
 % ===========================================================================
-\section{Cubic Garland Decay, $W_{\ge 4}$ Flip Gap, and Johnson Harmonics}\label{sec:garland}
+\section{Cubic Garland Decay, \texorpdfstring{$W_{\ge 4}$}{W\_\{>=4\}} Flip Gap, and Johnson Harmonics}\label{sec:garland}
 % ===========================================================================
 
 To control high-order layers $W_{\ge 4}^{(n)}$ in subset averaging (\texttt{L8}), we introduce the normalized star-projection energy
@@ -639,14 +648,19 @@ Let $1 \le r \le n - 1$ and $f \in W_{\ge r}^{(n)}$.
 \end{theorem}
 
 \begin{proof}
-(1) Let $D_{k+1} : \R^{M_{k+1}} \to \R^{M_k}$ be the edge-dropping operator $(D_{k+1} g)(E) = \sum_{E' \in M_{k+1}, E' \supset E} g(E')$, and let $L_k : \R^{M_k} \to \R^{M_{k-1} \times V}$ be the vertex-incident operator $(L_k h)(F, v) = \sum_{u : F \cup \{\{u,v\}\} \in M_k} h(F \cup \{\{u,v\}\})$ (sum over $v \notin \supp(F)$). Three exact combinatorial identities hold on $M_k$ ($m = n - k$):
+(1) Let $D_{k+1} : \R^{M_{k+1}} \to \R^{M_k}$ be the edge-dropping operator and $L_k : \R^{M_k} \to \R^{M_{k-1} \times V}$ the vertex-incident operator (for $v \notin \supp(F)$), defined by
+\[
+  (D_{k+1} g)(E) \;=\; \sum_{\substack{E' \in M_{k+1} \\ E' \supset E}} g(E'), \qquad
+  (L_k h)(F, v) \;=\; \sum_{u : F \cup \{\{u,v\}\} \in M_k} h\bigl(F \cup \{\{u,v\}\}\bigr).
+\]
+Three exact combinatorial identities hold on $M_k$ ($m = n - k$):
 \begin{itemize}[leftmargin=1.6em,itemsep=1pt]
   \item \textbf{Chain rule:} $(D_{k+1} N_{k+1} f)(E) = m (N_k f)(E)$, because every matching $M \supseteq E$ has $m$ edges outside $E$.
   \item \textbf{Garland commutator:} For $E_1, E_2 \in M_k$, counting common extensions $E' \in M_{k+1}$ gives
   \[
     (D_{k+1} D_{k+1}^T)_{E_1, E_2} \;=\; \begin{cases}
       m(2m-1) & \text{if } E_1 = E_2 \text{ (edges inside } [2n]\setminus\supp(E_1)\text{)}, \\
-      1 & \text{if } |E_1 \cap E_2| = k - 1 \text{ and } \supp(E_1) \cap \supp(E_2) = \supp(E_1 \cap E_2), \\
+      1 & \text{if } |E_1 \cap E_2| = k - 1 \text{ with vertex-disjoint differing edges}, \\
       0 & \text{otherwise.}
     \end{cases}
   \]
@@ -654,7 +668,11 @@ Let $1 \le r \le n - 1$ and $f \in W_{\ge r}^{(n)}$.
   \begin{equation}\label{eq:garland-comm}
     D_{k+1} D_{k+1}^T \;=\; D_k^T D_k + \bigl(m(2m-1) - k\bigr)I - B_k \;=\; D_k^T D_k + \bigl(m(2m-1) + k\bigr)I - L_k^T L_k.
   \end{equation}
-  \item \textbf{Vertex-fiber energy:} For fixed $F \in M_{k-1}$ and $v \notin \supp(F)$, $(L_k N_k f)(F, v) = \sum_{u \notin \supp(F) \cup \{v\}} (N_k f)(F \cup \{\{u,v\}\}) = (N_{k-1} f)(F)$ (since every $M \supseteq F$ matches $v$ to a unique partner $u$). Summing over the $2(m+1)$ vertices $v \notin \supp(F)$ yields $\norm{L_k N_k f}^2 = 2(m+1)\, y_{k-1}(f)$.
+  \item \textbf{Vertex-fiber energy:} For fixed $F \in M_{k-1}$ and $v \notin \supp(F)$,
+  \[
+    (L_k N_k f)(F, v) \;=\; \sum_{u \notin \supp(F) \cup \{v\}} (N_k f)\bigl(F \cup \{\{u,v\}\}\bigr) \;=\; (N_{k-1} f)(F)
+  \]
+  (since every $M \supseteq F$ matches $v$ to a unique partner $u$). Summing over the $2(m+1)$ vertices $v \notin \supp(F)$ yields $\norm{L_k N_k f}^2 = 2(m+1)\, y_{k-1}(f)$.
 \end{itemize}
 Now induct on $k = r - 1, r, \dots, n - 1$ to prove $m^2 y_k \le R_k y_{k+1}$ where $R_{r-1} := 0$ and
 \[
@@ -691,10 +709,10 @@ whence $R_{n-m} = m(m-1) b_m = m(n - r + 1 - m)\bigl(2m - 1 + \frac{r}{n-r}\bigr
 \]
 
 (4) For $r = 4$ and $n \ge 6$, multiplying part~(2) from $j = 2$ to $m \le n - 4$ (with $p_0^{(1)} = 1$) telescopes the prefactors $\prod_{j=2}^m \frac{n-3-j}{n+1-j} = \frac{(n-m)(n-m-1)(n-m-2)(n-m-3)}{(n-1)(n-2)(n-3)(n-4)}$, so
-\[
-  p_0^{(m)}(f) \;\le\; \frac{(n-m)(n-m-1)(n-m-2)}{(n-1)(n-2)(n-4)}\,P(m),
-  \qquad P(m) \;:=\; \frac{n - m - 3}{n - 3}\prod_{j=2}^{m}\Bigl(1 + \frac{4}{(n-4)(2j-1)}\Bigr).
-\]
+\begin{gather*}
+  p_0^{(m)}(f) \;\le\; \frac{(n-m)(n-m-1)(n-m-2)}{(n-1)(n-2)(n-4)}\,P(m), \\
+  P(m) \;:=\; \frac{n - m - 3}{n - 3}\prod_{j=2}^{m}\Bigl(1 + \frac{4}{(n-4)(2j-1)}\Bigr).
+\end{gather*}
 At $m = 2$, $P(2) = \frac{(n-5)(3n-8)}{3(n-3)(n-4)} < 1$ since $3(n-3)(n-4) - (n-5)(3n-8) = 2n - 4 > 0$ for all $n \ge 6$. For every $3 \le j \le n - 4$,
 \[
   \frac{P(j)}{P(j-1)} \;=\; \frac{n - j - 3}{n - j - 2}\Bigl(1 + \frac{4}{(n-4)(2j-1)}\Bigr) \;<\; 1,
@@ -818,7 +836,11 @@ Combining~\eqref{eq:TU-Sr}, $\norm{U_{2r \to 2c} h}^2 = \binom{2n-4r}{2c-2r}\nor
   &\;=\; \frac{\binom{n-2r}{c-r}^2\,\lambda_S(n, r)}{\binom{n}{c}(2c-1)!!(2n-2c-1)!!\,\binom{2n-4r}{2c-2r}} \\
   &\;=\; \frac{(2r)!}{r!}\cdot\frac{(c)_r (n-c)_r}{(n)_r \prod_{j=1}^{r}(2c-2j+1)(2n-2c-2j+1)},
 \end{align*}
-where the second equality uses $(2m)! = 2^m m!(2m-1)!!$ to expand $\binom{2n-4r}{2c-2r} = \frac{(n-2r)!(2n-4r-1)!!}{(c-r)!(2c-2r-1)!!(n-c-r)!(2n-2c-2r-1)!!}$ and cancels $(n-2r)!/(c-r)!(n-c-r)! = \binom{n-2r}{c-r}$ and $(2n-4r-1)!!$.
+where the second equality uses $(2m)! = 2^m m!(2m-1)!!$ to expand
+\[
+  \binom{2n-4r}{2c-2r} \;=\; \frac{(n-2r)!\,(2n-4r-1)!!}{(c-r)!\,(2c-2r-1)!!\,(n-c-r)!\,(2n-2c-2r-1)!!}
+\]
+and cancels $(n-2r)!/\bigl((c-r)!(n-c-r)!\bigr) = \binom{n-2r}{c-r}$ and $(2n-4r-1)!!$.
 
 \textbf{Step 3 (All-$n$ three-line analytic bound):} Rewrite $q(n, c, r)$ for $n \ge 10$ and $4 \le r \le c \le \frac{n-2}{2}$ as
 \[
@@ -871,7 +893,7 @@ Sum the elementary inequality $(f(M_1) - f(M_2))^2 \le 2(f(M_1) - f(M'))^2 + 2(f
 \end{proof}
 
 \begin{lemma}[Uniform Valency Bound]\label{lem:valency-bound}
-For every $n \ge 6$ and every $\mu \vdash n$ with $\mu \notin \{[1^n], [2,1^{n-2}]\}$ and $(n,\mu) \ne (6,[2,2,2])$, one has $v_\mu > 4n(n-1)$. For $n = 5$, every $\mu \vdash 5$ outside $\{[1^5], [2,1,1,1], [3,1,1], [2,2,1]\}$ satisfies $v_\mu > 80 = 4\cdot 5\cdot 4$.
+For every $n \ge 6$ and every $\mu \vdash n$ with $\mu \notin \{[1^n],\allowbreak [2,1^{n-2}]\}$ and $(n,\mu) \ne (6,[2,2,2])$, one has $v_\mu > 4n(n-1)$. For $n = 5$, every $\mu \vdash 5$ outside $\{[1^5],\allowbreak [2,1,1,1],\allowbreak [3,1,1],\allowbreak [2,2,1]\}$ satisfies $v_\mu > 80 = 4\cdot 5\cdot 4$.
 \end{lemma}
 
 \begin{proof}
@@ -937,7 +959,7 @@ Direct fraction checks show $C(n) \le B(n)$ for all $n \ge 5$ (specifically: $1/
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
   \item \textbf{\texttt{(I1)} ($c = 2$, $n \ge 13$):} Setting $\omega_{\flip}^{(4)}(n) := 1 - \frac{4(2n-7)}{n(n-1)}$, one has $\frac{2 + \omega_{\flip}^{(4)}(n)}{3} B(n-2) \le B(n)$.
   \item \textbf{\texttt{(I2)} ($c = 3$, $n \ge 8$):} Setting $p_3(n) := \frac{(n-3)(n-5)}{(n-1)(n-2)}$, one has $\bigl(p_3(n) + \frac{1 - p_3(n)}{4}\bigr) B(n-3) \le B(n)$.
-  \item \textbf{\texttt{(I3)} ($c \ge 4$, $n \ge 10$, $2c \le n - 2$):} Setting $p_c := \frac{(n-c)(n-c-1)(n-c-2)}{(n-1)(n-2)(n-4)}$ and $p_{n-c} := \frac{c(c-1)(c-2)}{(n-1)(n-2)(n-4)}$,
+  \item \textbf{\texttt{(I3)} ($c \ge 4$, $n \ge 10$, $2c \le n - 2$):} With $p_c := \frac{(n-c)(n-c-1)(n-c-2)}{(n-1)(n-2)(n-4)}$ and $p_{n-c} := \frac{c(c-1)(c-2)}{(n-1)(n-2)(n-4)}$,
   \[
     \frac{9}{2\binom{n}{4}} + \frac{p_{n-c}}{2(c-1)} + \Bigl(p_c + \frac{1 - p_c}{2(c-1)}\Bigr) B(n - c) \;\le\; B(n).
   \]
@@ -966,7 +988,7 @@ We proceed by strong induction on $n \ge 5$.
   \item \textbf{Base cases $n = 5$ and $n = 6$:} Already proved in Proposition~\ref{prop:L7-W3}(3) (for $n = 5$, $|\omega| \le 1/4 = C(5)$; for $n = 6$, $\omega \in [-1/6, 1/4] \subseteq [-1/4, 1/4] = [-C(6), C(6)]$).
   \item \textbf{Inductive step $n \ge 7$:} By orthogonal invariance (Lemma~\ref{lem:invariance}), write $f = f_2 + f_3 + f_{\ge 4}$ with $f_2 \in W_2^{(n)}$, $f_3 \in W_3^{(n)}$, $f_{\ge 4} \in W_{\ge 4}^{(n)}$.
   \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
-    \item \emph{Layers $W_2^{(n)}$ and $W_3^{(n)}$:} For $n \ge 11$, $C(n) = B(n)$, so Propositions~\ref{prop:L7-W2} and~\ref{prop:L7-W3}(1) (\texttt{(I4)} and \texttt{(I5)}) give $|\ip{f_j}{A_\mu f_j}| \le B(n) v_\mu \norm{f_j}^2 = C(n) v_\mu \norm{f_j}^2$ for $j \in \{2, 3\}$. For $n \in \{7, 8, 9, 10\}$, evaluating the exact affine $W_2$ and $W_3$ formulas at the simplex vertices $(0,0), (\frac{n-2}{2}, 0), (0, \frac{n-2}{3})$ directly verifies $|\omega| \le C(n)$ on both layers (exact maxima: $n=7$: $W_2 \le \frac{89}{672} < \frac{7}{36}$, $W_3 \le \frac{107}{896} < \frac{7}{36}$; $n=8$: $W_2 \le \frac{33}{280} < \frac{5}{28}$, $W_3 \le \frac{97}{1120} < \frac{5}{28}$; $n=9$: $W_2 \le \frac{61}{576} < \frac{301}{1944}$, $W_3 \le \frac{305}{4608} < \frac{301}{1944}$; $n=10$: $W_2 \le \frac{121}{1260} < \frac{109}{756}$, $W_3 \le \frac{11}{210} < \frac{109}{756}$).
+    \item \emph{Layers $W_2^{(n)}$ and $W_3^{(n)}$:} For $n \ge 11$, $C(n) = B(n)$, so Propositions~\ref{prop:L7-W2} and~\ref{prop:L7-W3}(1) (\texttt{(I4)} and \texttt{(I5)}) give $|\ip{f_j}{A_\mu f_j}| \le B(n) v_\mu \norm{f_j}^2 = C(n) v_\mu \norm{f_j}^2$ for $j \in \{2, 3\}$. For $n \in \{7, 8, 9, 10\}$, evaluating the exact affine $W_2$ and $W_3$ formulas at the simplex vertices $(0,0)$, $((n-2)/2, 0)$, and $(0, (n-2)/3)$ directly verifies $|\omega| \le C(n)$ on both layers (exact maxima: $n=7$: $W_2 \le \frac{89}{672} < \frac{7}{36}$, $W_3 \le \frac{107}{896} < \frac{7}{36}$; $n=8$: $W_2 \le \frac{33}{280} < \frac{5}{28}$, $W_3 \le \frac{97}{1120} < \frac{5}{28}$; $n=9$: $W_2 \le \frac{61}{576} < \frac{301}{1944}$, $W_3 \le \frac{305}{4608} < \frac{301}{1944}$; $n=10$: $W_2 \le \frac{121}{1260} < \frac{109}{756}$, $W_3 \le \frac{11}{210} < \frac{109}{756}$).
     \item \emph{Tail $f \in W_{\ge 4}^{(n)}$:} If $\mu = [n-2, 1, 1]$, Theorem~\ref{thm:L5}(2) gives $|\omega| \le \frac{1}{2(n-3)} \le C(n)$ for all $n \ge 7$ (checking $n=7: \frac{1}{8} < \frac{7}{36}$, $n=8: \frac{1}{10} < \frac{5}{28}$, $n=9: \frac{1}{12} < \frac{301}{1944}$, $n=10: \frac{1}{14} < \frac{109}{756}$, and $n \ge 11: \frac{1}{2(n-3)} < B(n)$).
     Otherwise $\mu$ has at least two parts $\ge 2$, so its smallest non-unit part $c := \min\{\mu_i \ge 2\}$ satisfies $2 \le c \le \frac{n-2}{2}$, and $\mu = \hat{\mu} \cup \{c\}$ where $\hat{\mu} \vdash (n - c)$ still has $r_1(\hat{\mu}) = 2$ and $n - c \ge n - \frac{n-2}{2} \ge 5$! Apply Lemma~\ref{lem:L8} to $f \in W_{\ge 4}^{(n)}$:
     \begin{enumerate}[label=(\alph*),leftmargin=1.6em,itemsep=2pt]
@@ -1033,7 +1055,7 @@ Every theorem, lemma, and polynomial certificate in Sections~\ref{sec:foundation
 \begin{table}[ht]
 \centering
 \footnotesize
-\begin{tabular}{@{}lrrp{7.8cm}@{}}
+\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{7.8cm}@{}}
 \toprule
 Lean~4 Module & Lines & Thms & Formalized Results (Paper Correspondence) \\
 \midrule
@@ -1053,7 +1075,9 @@ Lean~4 Module & Lines & Thms & Formalized Results (Paper Correspondence) \\
 
 \subsection{Exact Python / SymPy Cross-Verification Suite}
 
-The repository accompanies the Lean~4 kernel with a deterministic exact-arithmetic verification suite (\texttt{verify/pm\_scheme\_verify.py}, \texttt{verify/run\_verify.py}, and \texttt{verify/test\_pm\_scheme\_verify.py}) requiring only \textbf{Python~3.10+ standard library and \texttt{sympy}} (declared in \texttt{verify/requirements.txt}; \texttt{pytest} is used solely to run the unit test file). Using zero floating-point arithmetic (\texttt{int}, \texttt{fractions.Fraction}, and exact \texttt{sympy.Rational} / \texttt{Poly}; \texttt{max\_abs\_error = "0"}), the suite independently certifies:
+The repository accompanies the Lean~4 kernel with a deterministic exact-arithmetic verification suite inside \texttt{verify/}, comprising the core verifier \texttt{pm\_scheme\_verify.py}, the CLI entry point \texttt{run\_verify.py}, and the standalone unit test module \texttt{test\_pm\_scheme\_verify.py}.
+
+Runtime dependencies are declared in \texttt{verify/requirements.txt} and consist exclusively of the \textbf{Python~3.10+ standard library and \texttt{sympy}} (\texttt{pytest} is used solely to run the unit tests). Using zero floating-point arithmetic (\texttt{int}, \texttt{fractions.Fraction}, and exact \texttt{sympy.Rational} / \texttt{Poly} with \texttt{max\_abs\_error = "0"}), the suite independently certifies:
 \begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
   \item Concrete integer association-scheme identities on $\cM_4, \cM_6, \cM_8$ ($15/15$ checks), including exact $W_{\le 1}$ rank $1 + n(2n-3)$ (hence $\dim W_1 = n(2n-3)$), degenerate $\mu = [1^n]$, \texttt{L2} preserving flips, \texttt{L5} commuting factorization, and explicit integer eigenvectors for the three $n = 4$ witnesses $(4,[2,2])$, $(4,[3,1])$, $(4,[2,1,1])$.
   \item Exact symbolic verification of \texttt{L7} ($W_2, W_3$), all five polynomial certificates \texttt{(I1)}--\texttt{(I5)}, all-$n$ analytic \texttt{L9}/\texttt{L11} positivity, Garland telescoping ($n = 6,\dots,40$), \texttt{L10} flip-gap ($n = 7,\dots,40$), and \texttt{L11} Pascal identity \& $q$-bound ($n = 10,\dots,50$) ($11/11$ checks).
